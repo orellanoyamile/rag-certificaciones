@@ -113,3 +113,19 @@ table.t th { font-weight: 700; color: var(--ink); background: #f8fafc; }
 .legend i { display: inline-block; width: 26px; height: 0; border-top: 2.4px solid #64748b; vertical-align: middle; margin-right: 6px; }
 .legend i.dash { border-top-style: dashed; }
 .foot { position: absolute; left: 56px; right: 56px; bottom: 18px; font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; }
+
+/* Variante "lg": diagramas simplificados (más aire, menos texto) */
+.node.lg { padding: 14px 18px; border-radius: 14px; }
+.node.lg .title { font-size: 17px; }
+.node.lg .sub { font-size: 13.5px; margin-top: 6px; line-height: 1.4; }
+.node.lg .ic { width: 28px; height: 28px; font-size: 14px; border-radius: 8px; }
+.node.lg ul { font-size: 13.5px; line-height: 1.55; margin-top: 8px; padding-left: 17px; }
+.node.pill.lg .title { justify-content: center; }
+.wlabel.lg { font-size: 12.5px; padding: 3px 9px; }
+.chips { display: grid; gap: 14px; height: 100%; }
+.chip { background: #fff; border: 1.5px solid #e2e8f0; border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; justify-content: center; }
+.chip b { font-size: 14px; color: var(--ink); letter-spacing: -0.01em; display: block; margin-bottom: 3px; }
+.chip span { font-size: 12.5px; color: var(--ink-2); line-height: 1.4; }
+.chip.accent { border-color: color-mix(in srgb, var(--cc, #0d9488) 35%, white); background: color-mix(in srgb, var(--cc, #0d9488) 5%, white); }
+.chip .big { font-size: 24px; font-weight: 800; color: var(--cc, #0d9488); letter-spacing: -0.02em; margin: 0 2px 0 0; display: inline; }
+.node.solid li::marker { color: rgba(255, 255, 255, 0.85); }

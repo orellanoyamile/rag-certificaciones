@@ -1,6 +1,6 @@
 {
- "index_version": "20261212-5d292a9038ab",
- "built_at": "2026-12-12T17:17:18+00:00",
+ "index_version": "20261214-5d292a9038ab",
+ "built_at": "2026-12-14T12:09:46+00:00",
  "embedding_model": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2 (int8)",
  "embedding_dim": 384,
  "chunking": {

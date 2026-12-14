@@ -2,83 +2,49 @@
 <html lang="es"><head><meta charset="utf-8"><link rel="stylesheet" href="style.css"></head>
 <body><div id="canvas"></div>
 <script>
+const W = 320, G = 44, X0 = 72;                    // 5 etapas · ancho útil 1776
+const C = i => X0 + i * (W + G);
+const Y = 318, H = 200;
 window.DIAGRAM = {
   width: 1920, height: 1080,
-  eyebrow: "Pipeline ETL · ingesta de guías de certificación",
-  title: "Extracción, transformación y carga semanal de documentos al índice híbrido",
-  subtitle: "Incremental, idempotente y versionado: reprocesa solo lo que cambió, valida antes de publicar y cambia de versión de forma atómica. Si algo falla, el agente sigue con la versión anterior.",
-  zones: [
-    { x: 30, y: 262, w: 344, h: 560, color: "#2563eb", label: "EXTRACT" },
-    { x: 392, y: 262, w: 384, h: 560, color: "#0d9488", label: "TRANSFORM" },
-    { x: 794, y: 262, w: 344, h: 560, color: "#7c3aed", label: "VALIDATE" },
-    { x: 1156, y: 262, w: 360, h: 560, color: "#16a34a", label: "LOAD" },
-    { x: 1534, y: 262, w: 356, h: 560, color: "#d97706", label: "PUBLICAR Y OBSERVAR" }
-  ],
+  eyebrow: "Pipeline ETL",
+  title: "Actualización semanal de las guías",
+  subtitle: "Procesa solo lo que cambió, valida antes de publicar y cambia de versión sin cortes. Si algo falla, el agente sigue con la versión anterior.",
   nodes: [
-    { id: "o", x: 30, y: 168, w: 1860, h: 64, color: "#0f172a", cls: "solid", icon: "⏱", title: "Orquestador · cron semanal (lunes 06:00 ART) + trigger por evento (nuevo blob) · reintentos con backoff · ejecución idempotente por run_id", sub: "Demo: GitHub Actions schedule (etl-weekly.yml) · Producción: Airflow / Prefect / Dagster o Data Factory · Step Functions · Cloud Workflows" },
+    { id: "t", x: C(0), y: 182, w: W, h: 76, color: "#0f172a", cls: "lg pill solid", title: "Cada lunes 06:00", sub: "o al subir una guía nueva" },
 
-    { id: "e1", x: 50, y: 300, w: 304, h: 112, color: "#2563eb", icon: "1", title: "Fuentes", sub: "Biblioteca de RR.HH. (SharePoint / Drive) · guías oficiales de proveedores (AWS, Azure, GCP) · carga manual desde portal admin" },
-    { id: "e2", x: 50, y: 434, w: 304, h: 108, color: "#2563eb", icon: "2", title: "Landing zone raw/", sub: "Object storage inmutable, particionado por fecha: raw/2026-12-14/aws-ml-specialty-mls-c01.pdf" },
-    { id: "e3", x: 50, y: 564, w: 304, h: 118, color: "#2563eb", cls: "solid", icon: "3", title: "Detección de cambios", sub: "sha256 / ETag vs. manifest vigente → solo documentos nuevos o modificados. Sin cambios → el run termina sin reindexar" },
-    { id: "e4", x: 50, y: 704, w: 304, h: 98, color: "#64748b", cls: "ghost", icon: "∅", title: "Sin cambios", sub: "Se registra el run y se notifica “índice al día”" },
+    { id: "s1", x: C(0), y: Y, w: W, h: H, color: "#0d9488", cls: "lg", icon: "1", title: "Extraer",
+      items: ["Guías de RR.HH. y de proveedores", "Copia inmutable en <b>raw/</b>", "Detecta cambios por huella (hash)"] },
+    { id: "s2", x: C(1), y: Y, w: W, h: H, color: "#0d9488", cls: "lg solid", icon: "2", title: "Transformar",
+      items: ["Lee títulos, listas y tablas", "Chunking jerárquico", "Metadata + embeddings"] },
+    { id: "s3", x: C(2), y: Y, w: W, h: H, color: "#0d9488", cls: "lg", icon: "3", title: "Validar",
+      items: ["Campos completos, sin duplicados", "Cambio vs. versión actual", "Prueba de búsqueda (hit@5 ≥ 0.90)"] },
+    { id: "s4", x: C(3), y: Y, w: W, h: H, color: "#0d9488", cls: "lg", icon: "4", title: "Cargar",
+      items: ["Nueva versión del índice", "Vector DB + almacenamiento", "Cambio atómico (blue/green)"] },
+    { id: "s5", x: C(4), y: Y, w: W, h: H, color: "#0d9488", cls: "lg", icon: "5", title: "Publicar",
+      items: ["La cache se renueva sola", "Aviso a RR.HH. y al equipo", "Evaluación RAGAS en UAT"] },
 
-    { id: "t1", x: 412, y: 300, w: 344, h: 92, color: "#0d9488", icon: "4", title: "Parseo layout-aware", sub: "PyMuPDF (texto + tipografía + tablas) · OCR de respaldo para PDFs escaneados (Tesseract / Document Intelligence / Textract)" },
-    { id: "t2", x: 412, y: 406, w: 344, h: 80, color: "#0d9488", icon: "5", title: "Limpieza y normalización", sub: "Encabezados / pies, Unicode NFC, guiones, viñetas, líneas partidas" },
-    { id: "t3", x: 412, y: 500, w: 344, h: 92, color: "#0d9488", cls: "solid", icon: "6", title: "Chunking estructural jerárquico", sub: "Secciones hoja + breadcrumb · tablas atómicas · padre-hijo · máx. 180 palabras" },
-    { id: "t4", x: 412, y: 606, w: 344, h: 92, color: "#0d9488", icon: "7", title: "Enriquecimiento + PII scan", sub: "Certificación, código de examen, versión de guía, idioma, vigencia, páginas · se bloquea PII antes de indexar" },
-    { id: "t5", x: 412, y: 712, w: 344, h: 90, color: "#0d9488", icon: "8", title: "Embeddings en batch", sub: "Mismo modelo OSS que en runtime (MiniLM ONNX int8) · el cambio de modelo implica reindexar todo" },
-
-    { id: "v1", x: 814, y: 300, w: 304, h: 128, color: "#7c3aed", icon: "9", title: "Calidad de datos", sub: "Schema (pydantic / Great Expectations): campos obligatorios, chunks vacíos o duplicados (content_hash), tamaño, dimensión y norma de vectores" },
-    { id: "v2", x: 814, y: 446, w: 304, h: 108, color: "#7c3aed", icon: "10", title: "Drift vs. versión vigente", sub: "Δ de chunks y secciones nuevas / eliminadas; un cambio > 30 % requiere revisión humana" },
-    { id: "v3", x: 814, y: 572, w: 304, h: 108, color: "#7c3aed", cls: "solid", icon: "11", title: "Smoke eval de retrieval", sub: "Golden dataset sin LLM: hit@5 ≥ 0.90 con el índice candidato" },
-    { id: "v4", x: 814, y: 700, w: 304, h: 102, color: "#e11d48", icon: "✕", title: "Cuarentena", sub: "quarantine/{run_id}/ + alerta. El índice vigente no se toca" },
-
-    { id: "l1", x: 1176, y: 300, w: 320, h: 108, color: "#16a34a", icon: "12", title: "Upsert en Vector DB", sub: "Nuevo índice index_v{fecha}-{hash}: vectores + texto para BM25 + metadata filtrable" },
-    { id: "l2", x: 1176, y: 426, w: 320, h: 108, color: "#16a34a", icon: "13", title: "Blob processed/", sub: "chunks.json · parents.json · embeddings.npy · manifest.json (fuente, hashes, parámetros, modelo)" },
-    { id: "l3", x: 1176, y: 552, w: 320, h: 108, color: "#16a34a", cls: "solid", icon: "14", title: "Swap atómico de alias", sub: "“certificaciones-current” → nueva versión (blue/green). Rollback = volver el alias" },
-    { id: "l4", x: 1176, y: 678, w: 320, h: 124, color: "#d97706", icon: "15", title: "Invalidación de cache", sub: "La clave de cache incluye index_version: las respuestas de la versión anterior dejan de usarse automáticamente" },
-
-    { id: "n1", x: 1554, y: 300, w: 316, h: 108, color: "#d97706", icon: "16", title: "Notificación", sub: "Teams / Slack a RR.HH. y al equipo: guías agregadas o modificadas, secciones nuevas, métricas del run" },
-    { id: "n2", x: 1554, y: 426, w: 316, h: 108, color: "#d97706", icon: "17", title: "Linaje y auditoría", sub: "OpenLineage: documento → chunks → índice; manifest firmado y logs del run retenidos" },
-    { id: "n3", x: 1554, y: 552, w: 316, h: 108, color: "#d97706", icon: "18", title: "Métricas del pipeline", sub: "Duración, documentos procesados, chunks, fallos, costo · alertas si no corre en 8 días" },
-    { id: "n4", x: 1554, y: 678, w: 316, h: 124, color: "#7c3aed", icon: "19", title: "Eval post-publicación", sub: "Se dispara RAGAS en UAT con el índice nuevo; los cambios de contenido pasan por el mismo gate que el código" }
-  ],
-  edges: [
-    { from: "o", to: "e1", sides: "bt", o1: -758, cls: "slate" },
-    { from: "e1", to: "e2", sides: "bt", cls: "blue" }, { from: "e2", to: "e3", sides: "bt", cls: "blue" },
-    { from: "e3", to: "e4", sides: "bt", cls: "slate dash", label: "sin cambios" },
-    { from: "e3", to: "t1", sides: "rl", via: [[383, 623], [383, 346]], cls: "blue thick", label: "cambios", lt: 0.5 },
-    { from: "t1", to: "t2", sides: "bt", cls: "teal" }, { from: "t2", to: "t3", sides: "bt", cls: "teal" },
-    { from: "t3", to: "t4", sides: "bt", cls: "teal" }, { from: "t4", to: "t5", sides: "bt", cls: "teal" },
-    { from: "t5", to: "v1", sides: "rl", via: [[785, 757], [785, 364]], cls: "teal thick" },
-    { from: "v1", to: "v2", sides: "bt", cls: "violet" }, { from: "v2", to: "v3", sides: "bt", cls: "violet" },
-    { from: "v3", to: "v4", sides: "bt", cls: "rose dash", label: "falla" },
-    { from: "v3", to: "l1", sides: "rl", via: [[1147, 626], [1147, 354]], cls: "green thick", label: "ok", lt: 0.5 },
-    { from: "l1", to: "l2", sides: "bt", cls: "green" }, { from: "l2", to: "l3", sides: "bt", cls: "green" }, { from: "l3", to: "l4", sides: "bt", cls: "amber" },
-    { from: "l4", to: "n1", sides: "rl", via: [[1525, 740], [1525, 354]], cls: "amber thick" },
-    { from: "n1", to: "n2", sides: "bt", cls: "amber" }, { from: "n2", to: "n3", sides: "bt", cls: "amber" }, { from: "n3", to: "n4", sides: "bt", cls: "violet" }
+    { id: "e1", x: C(0), y: 608, w: W, h: 100, color: "#64748b", cls: "lg ghost", title: "Sin cambios", sub: "Termina en segundos, el índice ya está al día" },
+    { id: "e3", x: C(2), y: 608, w: W, h: 100, color: "#e11d48", cls: "lg ghost", title: "Cuarentena y alerta", sub: "No se publica: sigue la versión anterior" }
   ],
   notes: [
-    { x: 30, y: 852, w: 600, h: 170, cls: "card", html: `
-      <h4>Por qué semanal + por evento</h4>
-      <div style="font-size:12px;line-height:1.55;color:#334155">Las guías de examen cambian pocas veces al año (versiones, retiros de exámenes como MLS-C01, nuevos dominios). El cron semanal garantiza frescura con costo mínimo; el trigger por evento publica en minutos cuando RR.HH. sube una guía urgente. Como el run es <b>incremental</b>, una semana sin cambios cuesta segundos.</div>` },
-    { x: 652, y: 852, w: 600, h: 170, cls: "card", html: `
-      <h4>Garantías</h4>
-      <ul style="font-size:12px;line-height:1.55;color:#334155">
-        <li><b>Idempotencia</b>: mismo input → misma versión (index_version = fecha + hash de contenido).</li>
-        <li><b>Atomicidad</b>: el agente nunca ve un índice a medio cargar (swap de alias).</li>
-        <li><b>Reproducibilidad</b>: manifest con hashes de fuente, parámetros de chunking y modelo.</li>
-        <li><b>Seguridad</b>: identidad gestionada, acceso por Private Endpoints, sin PII en el índice.</li>
-      </ul>` },
-    { x: 1274, y: 852, w: 616, h: 170, cls: "card", html: `
-      <h4>Implementación en el repositorio</h4>
-      <div style="font-size:12px;line-height:1.6;color:#334155">
-      <span class="kbd">etl/pipeline.py</span> extract → detect changes → transform → validate → load → notify<br>
-      <span class="kbd">etl/sources.yaml</span> catálogo de fuentes y metadata de negocio<br>
-      <span class="kbd">.github/workflows/etl-weekly.yml</span> <span class="kbd">cron: "0 9 * * 1"</span> + <span class="kbd">workflow_dispatch</span><br>
-      Salida: <span class="kbd">artifacts/index/</span> (en prd: Vector DB + blob processed/) y un PR automático con el diff del índice para revisión.</div>` }
+    { x: X0, y: 790, w: 1776, h: 150, cls: "", html: `
+      <div style="font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#0d9488;margin:0 0 8px 2px">Garantías</div>
+      <div class="chips" style="grid-template-columns: repeat(4, 1fr); height: 116px">
+        <div class="chip"><b>Incremental</b><span>Solo reprocesa guías nuevas o modificadas</span></div>
+        <div class="chip"><b>Idempotente</b><span>Mismo contenido → misma versión (fecha + hash)</span></div>
+        <div class="chip"><b>Sin cortes</b><span>El agente nunca ve un índice a medio cargar</span></div>
+        <div class="chip"><b>Reversible</b><span>Volver atrás = apuntar a la versión anterior</span></div>
+      </div>` }
   ],
-  footer: "Mismo código de transformación en ETL, notebook y CI (rag/pdf_parser.py · rag/chunking.py · rag/ingest.py)"
+  edges: [
+    { from: "t", to: "s1", sides: "bt", cls: "slate" },
+    { from: "s1", to: "s2", cls: "teal thick" }, { from: "s2", to: "s3", cls: "teal thick" },
+    { from: "s3", to: "s4", cls: "teal thick", label: "ok", lcls: "lg" }, { from: "s4", to: "s5", cls: "teal thick" },
+    { from: "s1", to: "e1", sides: "bt", cls: "slate dash", label: "sin cambios", lcls: "lg" },
+    { from: "s3", to: "e3", sides: "bt", cls: "rose dash", label: "falla", lcls: "lg" }
+  ],
+  footer: "Demo: GitHub Actions (etl-weekly.yml) · Producción: Airflow, Data Factory, Step Functions o Cloud Workflows"
 };
 </script>
 <script src="engine.js"></script>

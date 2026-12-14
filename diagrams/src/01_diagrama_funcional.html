@@ -2,94 +2,66 @@
 <html lang="es"><head><meta charset="utf-8"><link rel="stylesheet" href="style.css"></head>
 <body><div id="canvas"></div>
 <script>
+const W = 312, G = 54, X0 = 72;                    // fila 1: 5 columnas (ancho útil 1776)
+const C = i => X0 + i * (W + G);
+const W2 = 252, G2 = 52.8;                         // fila 2: 6 columnas
+const W3 = 380, G3 = 85.33;                        // fila 3: 4 columnas
+const E3 = i => X0 + i * (W3 + G3);
+const D2 = i => X0 + i * (W2 + G2);
 window.DIAGRAM = {
   width: 1920, height: 1080,
-  eyebrow: "Diagrama funcional de la solución",
-  title: "Agente de RR.HH. que responde preguntas sobre certificaciones",
-  subtitle: "Cómo se prepara el conocimiento a partir de las guías PDF, cómo se atiende cada consulta del empleado y cómo se controla la calidad en el tiempo.",
+  eyebrow: "Diagrama funcional",
+  title: "Cómo funciona CertIA",
+  subtitle: "Prepara el conocimiento a partir de las guías oficiales, responde cada consulta con citas y mide la calidad antes de cada versión.",
   zones: [
-    { x: 36, y: 150, w: 1848, h: 322, color: "#0d9488", label: "① Preparación del conocimiento", sub: "pipeline ETL · cadencia semanal" },
-    { x: 36, y: 500, w: 1848, h: 408, color: "#2563eb", label: "② Atención de consultas", sub: "tiempo real · chat web" },
-    { x: 36, y: 936, w: 1848, h: 112, color: "#7c3aed", label: "③ Mejora continua y gobierno", sub: "calidad medida antes de cada release" }
+    { x: 40, y: 168, w: 1840, h: 316, color: "#0d9488", label: "1 · Preparar el conocimiento", sub: "una vez por semana" },
+    { x: 40, y: 512, w: 1840, h: 326, color: "#2563eb", label: "2 · Responder una consulta", sub: "en tiempo real" },
+    { x: 40, y: 866, w: 1840, h: 148, color: "#7c3aed", label: "3 · Medir y mejorar", sub: "antes de cada versión" }
   ],
   nodes: [
-    { id: "a1", x: 70, y: 190, w: 230, h: 100, color: "#0d9488", icon: "1", title: "Guías oficiales en PDF", sub: "RR.HH. y proveedores (AWS, Azure, GCP…) publican o actualizan guías de examen" },
-    { id: "a2", x: 336, y: 190, w: 236, h: 100, color: "#0d9488", icon: "2", title: "Ingesta y control de cambios", sub: "Huella (hash) por archivo: solo se reprocesa lo nuevo o modificado" },
-    { id: "a3", x: 608, y: 190, w: 246, h: 100, color: "#0d9488", icon: "3", title: "Lectura con estructura", sub: "Títulos, listas y tablas por tipografía; se limpian encabezados y pies de página" },
-    { id: "a4", x: 890, y: 190, w: 262, h: 100, color: "#0d9488", cls: "solid", tag: "clave", icon: "4", title: "Chunking estructural jerárquico", sub: "Un fragmento por sección o enunciado de la guía, con su contexto" },
-    { id: "a5", x: 1188, y: 190, w: 246, h: 100, color: "#0d9488", icon: "5", title: "Metadata de negocio", sub: "Certificación, código de examen, versión, sección y páginas" },
-    { id: "a6", x: 1470, y: 190, w: 380, h: 100, color: "#0d9488", icon: "6", title: "Base de conocimiento versionada", sub: "Índice por palabras clave + índice semántico; fragmentos guardados en almacenamiento de objetos" },
+    { id: "a1", x: C(0), y: 206, w: W, h: 92, color: "#0d9488", cls: "lg", icon: "1", title: "Guías oficiales en PDF", sub: "RR.HH. publica o actualiza una guía" },
+    { id: "a2", x: C(1), y: 206, w: W, h: 92, color: "#0d9488", cls: "lg", icon: "2", title: "Detectar cambios", sub: "Solo se procesa lo nuevo" },
+    { id: "a3", x: C(2), y: 206, w: W, h: 92, color: "#0d9488", cls: "lg", icon: "3", title: "Leer la estructura", sub: "Títulos, listas y tablas" },
+    { id: "a4", x: C(3), y: 206, w: W, h: 92, color: "#0d9488", cls: "lg solid", icon: "4", title: "Chunking jerárquico", sub: "Un fragmento por sección" },
+    { id: "a5", x: C(4), y: 206, w: W, h: 92, color: "#0d9488", cls: "lg", icon: "5", title: "Índice versionado", sub: "Palabras clave + significado" },
 
-    { id: "b1", x: 66, y: 560, w: 168, h: 86, color: "#0f172a", cls: "pill solid", title: "Empleado", sub: "quiere rendir una certificación" },
-    { id: "b2", x: 270, y: 560, w: 206, h: 86, color: "#2563eb", icon: "A", title: "Chat web", sub: "Ingreso con SSO corporativo" },
-    { id: "b3", x: 512, y: 548, w: 252, h: 110, color: "#7c3aed", icon: "B", title: "Entender la intención", sub: "Consulta de certificación · saludo · trámite de RR.HH. · fuera de alcance. Reescribe la pregunta para buscar mejor" },
-    { id: "b4", x: 800, y: 560, w: 222, h: 86, color: "#d97706", icon: "C", title: "¿Ya fue respondida?", sub: "Cache de respuestas (exacta y por similitud)" },
-    { id: "b5", x: 1058, y: 548, w: 250, h: 110, color: "#0d9488", icon: "D", title: "Buscar en las guías", sub: "Búsqueda híbrida: palabras clave exactas (BM25) + significado (semántica)" },
-    { id: "b6", x: 1344, y: 560, w: 196, h: 86, color: "#64748b", cls: "diamond", icon: "?", title: "¿Hay evidencia suficiente?" },
-    { id: "b7", x: 1576, y: 548, w: 276, h: 110, color: "#2563eb", cls: "solid", icon: "E", title: "Redactar respuesta con citas", sub: "El LLM open source responde solo con los fragmentos recuperados y cita cada fuente" },
-    { id: "b8", x: 1576, y: 742, w: 276, h: 90, color: "#2563eb", icon: "F", title: "Respuesta + fuentes", sub: "Sección y página de la guía, para verificar" },
-    { id: "b9", x: 1300, y: 742, w: 240, h: 90, color: "#64748b", icon: "G", title: "Respuesta honesta", sub: "“La guía no lo especifica” + canal oficial de RR.HH." },
-    { id: "b10", x: 512, y: 742, w: 252, h: 90, color: "#7c3aed", icon: "H", title: "Respuestas guiadas", sub: "Saludo con ejemplos · derivación a RR.HH. · límite de alcance" },
+    { id: "b1", x: D2(0), y: 556, w: W2, h: 92, color: "#0f172a", cls: "lg pill solid", title: "Empleado", sub: "hace una pregunta" },
+    { id: "b2", x: D2(1), y: 556, w: W2, h: 92, color: "#2563eb", cls: "lg", icon: "A", title: "Entender la intención", sub: "y reformular la pregunta" },
+    { id: "b3", x: D2(2), y: 556, w: W2, h: 92, color: "#2563eb", cls: "lg", icon: "B", title: "¿Ya respondida?", sub: "Sí: respuesta al instante" },
+    { id: "b4", x: D2(3), y: 556, w: W2, h: 92, color: "#2563eb", cls: "lg", icon: "C", title: "Buscar en las guías", sub: "Búsqueda híbrida" },
+    { id: "b5", x: D2(4), y: 556, w: W2, h: 92, color: "#2563eb", cls: "lg solid", icon: "D", title: "Redactar con citas", sub: "Solo con lo encontrado" },
+    { id: "b6", x: D2(5), y: 556, w: W2, h: 92, color: "#2563eb", cls: "lg", icon: "✓", title: "Respuesta", sub: "con sección y página" },
 
-    { id: "c1", x: 70, y: 962, w: 270, h: 66, color: "#7c3aed", cls: "tiny", title: "Feedback y metadata de cada turno", sub: "👍/👎, intención, fuentes, latencia (sin PII)" },
-    { id: "c2", x: 396, y: 962, w: 280, h: 66, color: "#7c3aed", cls: "tiny", title: "Golden dataset de casos críticos", sub: "Puntajes, cantidad de preguntas, alcance, rechazos" },
-    { id: "c3", x: 732, y: 962, w: 300, h: 66, color: "#7c3aed", cls: "tiny", title: "Evaluación automática con RAGAS", sub: "Fidelidad, relevancia, precisión y cobertura del contexto" },
-    { id: "c4", x: 1088, y: 962, w: 290, h: 66, color: "#7c3aed", cls: "tiny", title: "Gate de calidad por ambiente", sub: "dev → uat → prd solo si supera umbrales" },
-    { id: "c5", x: 1434, y: 962, w: 418, h: 66, color: "#7c3aed", cls: "tiny", title: "Auditoría y monitoreo", sub: "Logs, trazas y alertas; nueva versión del índice invalida la cache" }
+    { id: "b7", x: D2(1), y: 722, w: W2, h: 84, color: "#64748b", cls: "lg ghost", title: "Respuesta directa", sub: "Saludo o derivación a RR.HH." },
+    { id: "b8", x: D2(3), y: 722, w: W2, h: 84, color: "#64748b", cls: "lg ghost", title: "“La guía no lo indica”", sub: "No inventa: deriva a RR.HH." },
+
+    { id: "c1", x: E3(0), y: 908, w: W3, h: 80, color: "#7c3aed", cls: "lg", title: "Feedback 👍 / 👎", sub: "de cada respuesta" },
+    { id: "c2", x: E3(1), y: 908, w: W3, h: 80, color: "#7c3aed", cls: "lg", title: "Casos críticos", sub: "golden dataset" },
+    { id: "c3", x: E3(2), y: 908, w: W3, h: 80, color: "#7c3aed", cls: "lg", title: "Evaluación RAGAS", sub: "fidelidad y relevancia" },
+    { id: "c4", x: E3(3), y: 908, w: W3, h: 80, color: "#7c3aed", cls: "lg solid", title: "Aprobación por ambiente", sub: "dev → uat → prd" }
   ],
   notes: [
-    { x: 70, y: 318, w: 502, h: 140, cls: "card", html: `
-      <h4>Cuándo y cómo se actualiza</h4>
-      <ul style="font-size:12px;line-height:1.5">
-        <li><b>Semanal</b> (lunes 06:00) y también por evento al subir una guía nueva.</li>
-        <li>Cada corrida genera una <b>nueva versión del índice</b>; se publica solo si pasa los controles de calidad.</li>
-        <li>Si algo falla, el agente <b>sigue usando la versión anterior</b> y se alerta al equipo.</li>
-      </ul>` },
-    { x: 608, y: 318, w: 830, h: 140, cls: "card", html: `
-      <div style="display:grid;grid-template-columns:1.55fr 1fr;gap:16px">
-        <div><h4>Estrategia de chunking según la estructura de la guía</h4>
-          <ol style="font-size:12px;line-height:1.5">
-            <li><b>Jerarquía por tipografía</b>: título 20 pt → subtítulo 12 pt → enunciado “1.1”.</li>
-            <li><b>Unidad = sección hoja</b> (enunciado de tarea), con su lista completa.</li>
-            <li><b>Encabezado contextual</b> en cada fragmento: “Guía › Dominio › Tarea”.</li>
-            <li><b>Tablas atómicas</b> (ponderación de dominios) + texto por fila.</li>
-            <li><b>Padre-hijo</b>: si aparecen varios hijos, se entrega el dominio completo.</li>
-          </ol></div>
-        <div class="mono" style="line-height:1.55;color:#334155;padding-top:2px;font-size:11px">
-          Guía MLS-C01<br>
-          └ Contenido del examen<br>
-          &nbsp;&nbsp;├ <b>Tabla de dominios</b> <span style="color:#0d9488">← atómico</span><br>
-          &nbsp;&nbsp;└ <b>Dominio 3: modelado</b> <span style="color:#7c3aed">← padre</span><br>
-          &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;├ 3.1 Enmarcar… <span style="color:#0d9488">← chunk</span><br>
-          &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;└ 3.4 Hiperparám. <span style="color:#0d9488">← chunk</span>
-        </div>
-      </div></div>` },
-    { x: 1470, y: 318, w: 380, h: 140, cls: "card", html: `
-      <h4>Resultado sobre la guía de ejemplo</h4>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;font-size:12px;line-height:1.3">
-        <div><b style="font-size:19px">7</b> páginas</div>
-        <div><b style="font-size:19px">27</b> fragmentos</div>
-        <div><b style="font-size:19px">14</b> secciones padre</div>
-        <div><b style="font-size:19px">1</b> tabla atómica</div>
-        <div style="grid-column:1/3;color:#64748b">16 a 202 palabras por fragmento · versión del índice con fecha + hash</div>
+    { x: C(0), y: 326, w: 1776, h: 136, cls: "", html: `
+      <div style="font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#0d9488;margin:0 0 8px 2px">Estrategia de chunking según la estructura de la guía</div>
+      <div class="chips" style="grid-template-columns: 1fr 1fr 1fr 1fr 1fr; height: 104px">
+        <div class="chip"><b>1 fragmento = 1 sección</b><span>Cada tarea de la guía, con su lista completa</span></div>
+        <div class="chip"><b>Con su contexto</b><span>“Guía › Dominio › Tarea” en cada fragmento</span></div>
+        <div class="chip"><b>Tablas enteras</b><span>La tabla de dominios no se corta</span></div>
+        <div class="chip"><b>Padre → hijos</b><span>Si hace falta, se amplía al dominio completo</span></div>
+        <div class="chip accent"><span><b class="big">27</b> fragmentos · <b class="big">14</b> secciones · <b class="big">1</b> tabla</span><span style="margin-top:4px">en la guía de ejemplo (7 páginas)</span></div>
       </div>` }
   ],
   edges: [
-    { from: "a1", to: "a2", cls: "teal" }, { from: "a2", to: "a3", cls: "teal" }, { from: "a3", to: "a4", cls: "teal" },
-    { from: "a4", to: "a5", cls: "teal" }, { from: "a5", to: "a6", cls: "teal" },
+    { from: "a1", to: "a2", cls: "teal" }, { from: "a2", to: "a3", cls: "teal" },
+    { from: "a3", to: "a4", cls: "teal" }, { from: "a4", to: "a5", cls: "teal" },
     { from: "b1", to: "b2", cls: "blue" }, { from: "b2", to: "b3", cls: "blue" },
-    { from: "b3", to: "b4", cls: "blue" },
-    { from: "b3", to: "b10", sides: "bt", cls: "violet dash", label: "otras intenciones" },
-    { from: "b4", to: "b5", cls: "blue", label: "no" },
-    { from: "b4", to: "b8", sides: "bb", via: [[911, 870], [1714, 870]], cls: "amber dash", label: "sí · respuesta inmediata desde cache", lt: 0.32 },
-    { from: "b5", to: "b6", cls: "blue" },
-    { from: "b6", to: "b7", cls: "blue", label: "sí" },
-    { from: "b6", to: "b9", sides: "bt", cls: "slate dash", label: "no" },
-    { from: "b7", to: "b8", sides: "bt", cls: "blue" },
-    { from: "a6", to: "b5", sides: "rt", via: [[1868, 240], [1868, 520], [1183, 520]], cls: "teal dash", label: "consulta el índice vigente", lt: 0.5 },
-    { from: "b8", to: "c5", sides: "bt", cls: "violet dash", label: "registro del turno" }
+    { from: "b3", to: "b4", cls: "blue", label: "no", lcls: "lg" },
+    { from: "b4", to: "b5", cls: "blue" }, { from: "b5", to: "b6", cls: "blue" },
+    { from: "b2", to: "b7", sides: "bt", cls: "slate dash", label: "otra intención", lcls: "lg" },
+    { from: "b4", to: "b8", sides: "bt", cls: "slate dash", label: "sin evidencia", lcls: "lg" },
+    { from: "c1", to: "c2", cls: "violet" }, { from: "c2", to: "c3", cls: "violet" }, { from: "c3", to: "c4", cls: "violet" }
   ],
-  footer: "Fuente de ejemplo: AWS Certified Machine Learning – Specialty, Guía de examen MLS-C01 v2.1 (7 páginas) · Certia.ai"
+  footer: "Guía de ejemplo: AWS Certified Machine Learning – Specialty (MLS-C01) · CertIA"
 };
 </script>
 <script src="engine.js"></script>
