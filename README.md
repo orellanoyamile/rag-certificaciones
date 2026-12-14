@@ -2,6 +2,7 @@
 
 Agente conversacional (LangGraph + LLM open source gpt-oss, con Claude como opción) que responde preguntas de empleados sobre guías de certificación usando **búsqueda híbrida BM25 + semántica** y **chunking estructural jerárquico**, con citas de sección y página.
 
+- 🚀 **Demo en vivo:** https://rag-certificaciones.vercel.app/#start
 - 📄 Documento de la solución: [`docs/documento_solucion.md`](docs/documento_solucion.md)
 - 📓 Notebook con `responder(pregunta)`: [`notebooks/rag_certificaciones.ipynb`](notebooks/rag_certificaciones.ipynb)
 - 🗺️ Diagramas: [`diagrams/png/`](diagrams/png) (funcional, técnico-funcional, IAD, CI/CD, ETL)
