@@ -93,7 +93,7 @@ def test_dotenv_loader_does_not_override_and_skips_empty(tmp_path, monkeypatch):
     env = {k: v for k, v in os.environ.items() if k not in ("GROQ_API_KEY", "OSS_INTENT_MODEL")}
     env.update(RAG_LOAD_DOTENV="1", LLM_BASE_URL="https://ya-definida")
     monkeypatch.setattr(os, "environ", env)  # entorno aislado: no contamina otros tests
-    config._load_dotenv(f)
+    config.load_dotenv(f)
     assert "GROQ_API_KEY" not in env                   # vacío: no se carga
     assert env["OSS_INTENT_MODEL"] == "modelo-x"
     assert env["LLM_BASE_URL"] == "https://ya-definida"  # no pisa el entorno
