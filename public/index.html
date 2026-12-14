@@ -226,6 +226,7 @@ body.menu-open .burger span:nth-child(3) { transform: translateY(-6.5px) rotate(
 }
 .stat-icon { width: 20px; height: 20px; color: #e8e8e8; flex: none; }
 .stat-icon-wide { width: 38px; height: 21px; flex: none; }
+.stat-logo { display: block; height: 48px; width: auto; border-radius: 8px; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.10); }
 
 /* ---------- Entrance motion ---------- */
 .appear {
@@ -484,15 +485,9 @@ details.trace[open] summary::before { content: "▾ "; }
       <span>Certia<span class="logo-suffix">.ai</span></span>
     </a>
 
-    <nav id="site-nav" aria-label="Primary">
-      <a class="appear appear--scale" style="--d:0.16s" href="#funcional" data-diagram="0">Flujo funcional</a>
-      <a class="appear appear--soft" style="--d:0.28s" href="#tecnico" data-diagram="1">Flujo técnico</a>
-      <a class="appear appear--scale" style="--d:0.40s" href="#arquitectura" data-diagram="2">Arquitectura</a>
-      <a class="appear appear--soft" style="--d:0.52s" href="#cicd" data-diagram="3">CI/CD &amp; ETL</a>
-    </nav>
+    <span aria-hidden="true"></span>
 
     <a class="btn btn-solid header-cta appear appear--scale" style="--d:0.34s" href="#start" data-open-chat>Probar el agente</a>
-    <button class="burger appear appear--scale" style="--d:0.34s" type="button" aria-controls="site-nav" aria-expanded="false" aria-label="Open menu"><span></span><span></span><span></span></button>
   </header>
 
   <main class="hero" id="top">
@@ -502,8 +497,8 @@ details.trace[open] summary::before { content: "▾ "; }
         Agente RAG para Recursos Humanos
       </span>
       <h1>
-        <span class="headline-line"><span class="appear appear--mask" style="--d:0.42s">Preguntale a tu <em>agente IA</em> por</span></span>
-        <span class="headline-line"><span class="appear appear--mask" style="--d:0.62s">tu próxima certificación.</span></span>
+        <span class="headline-line"><span class="appear appear--mask" style="--d:0.42s">Preguntale a <em>CertIA</em></span></span>
+        <span class="headline-line"><span class="appear appear--mask" style="--d:0.62s">por tu certificación</span></span>
       </h1>
       <p class="lede appear appear--soft" style="--d:0.82s">Respuestas fundamentadas en las guías oficiales de examen, con citas de página, búsqueda híbrida y evaluación continua de calidad.</p>
       <div class="hero-actions">
@@ -524,30 +519,10 @@ details.trace[open] summary::before { content: "▾ "; }
         <rect x="13.4" y="2.6" width="7.2" height="18.8" rx="3.6" fill="url(#pill-r)"/>
         <rect x="9.2" y="10.9" width="5.6" height="2.2" rx="1.1" fill="#4a4a4a"/>
       </svg>
-      Búsqueda híbrida BM25 + semántica
+      Diseñado y desarrollado por María Yamile Orellano
     </span>
     <span class="stat appear appear--stat" style="--d:1.28s">
-      <svg class="stat-icon" viewBox="0 0 24 24" aria-hidden="true">
-        <rect x="2.4" y="2.4" width="19.2" height="19.2" rx="6.2" fill="#ffffff"/>
-        <path d="M12 7.1v7.4" stroke="#111" stroke-width="1.85" stroke-linecap="round" fill="none"/>
-        <path d="M8.15 12.35L12 16.2l3.85-3.85" stroke="#111" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-      </svg>
-      Respuestas citadas con sección y página
-    </span>
-    <span class="stat appear appear--stat" style="--d:1.44s">
-      <svg class="stat-icon-wide" viewBox="0 0 40 22" aria-hidden="true">
-        <circle cx="10.2" cy="11" r="9.2" fill="#2b2b2b"/>
-        <path d="M6.3 9.6L6.9 5.6l2.6 2.9zM14.1 9.6l-.6-4-2.6 2.9z" fill="#f4f4f4"/>
-        <ellipse cx="10.2" cy="12.1" rx="4.15" ry="3.7" fill="#f4f4f4"/>
-        <circle cx="8.7" cy="11.6" r="0.7" fill="#1a1a1a"/><circle cx="11.7" cy="11.6" r="0.7" fill="#1a1a1a"/>
-        <circle cx="20.2" cy="11" r="9.2" fill="#ffffff"/>
-        <circle cx="17.4" cy="9.6" r="1.7" fill="#111"/><circle cx="23" cy="9.6" r="1.7" fill="#111"/>
-        <ellipse cx="20.2" cy="12.6" rx="1" ry="0.7" fill="#111"/>
-        <path d="M17.2 14.6q3 2.6 6 0" stroke="#111" stroke-width="1.2" fill="none" stroke-linecap="round"/>
-        <circle cx="30.2" cy="11" r="9.2" fill="#f26b1d"/>
-        <text x="30.2" y="15.1" font-family="Inter, system-ui, sans-serif" font-weight="700" font-size="12.5" text-anchor="middle" fill="#ffffff">e</text>
-      </svg>
-      RAGAS + golden dataset antes de cada release
+      <img class="stat-logo" src="/rocking-data-logo.png" alt="Rocking Data.ai" width="323" height="148">
     </span>
   </footer>
 </div>
@@ -611,19 +586,6 @@ details.trace[open] summary::before { content: "▾ "; }
       }
     });
   });
-
-  /* ---------- menu ---------- */
-  var burger = document.querySelector(".burger");
-  var nav = document.getElementById("site-nav");
-  function setMenu(open) {
-    body.classList.toggle("menu-open", open);
-    burger.setAttribute("aria-expanded", String(open));
-    burger.setAttribute("aria-label", open ? "Close menu" : "Open menu");
-  }
-  burger.addEventListener("click", function () { setMenu(!body.classList.contains("menu-open")); });
-  nav.querySelectorAll("a").forEach(function (a) { a.addEventListener("click", function () { setMenu(false); }); });
-  document.querySelector(".menu-backdrop").addEventListener("click", function () { setMenu(false); });
-  window.matchMedia("(min-width: 901px)").addEventListener("change", function (e) { if (e.matches) setMenu(false); });
 
   /* ---------- overlays ---------- */
   var chat = document.getElementById("chat");
