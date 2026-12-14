@@ -17,3 +17,4 @@ data/etl_runs/
 eval/reports/
 .DS_Store
 .vercel
+!.env.example

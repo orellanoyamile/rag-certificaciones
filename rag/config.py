@@ -8,6 +8,27 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 
 
+def _load_dotenv(path: Path = ROOT / ".env") -> None:
+    """Carga `.env` de la raíz del proyecto (solo desarrollo local; sin dependencias).
+
+    No pisa variables ya definidas en el entorno, ignora valores vacíos y se puede desactivar con
+    RAG_LOAD_DOTENV=0 (los tests y la evaluación de PR corren siempre sin LLM).
+    """
+    if os.getenv("RAG_LOAD_DOTENV", "1") == "0" or not path.is_file():
+        return
+    for raw in path.read_text(encoding="utf-8").splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, value = line.removeprefix("export ").split("=", 1)
+        key, value = key.strip(), value.strip().strip('"').strip("'")
+        if key and value:
+            os.environ.setdefault(key, value)
+
+
+_load_dotenv()
+
+
 def _env(name: str, default: str) -> str:
     return os.getenv(name, default)
 

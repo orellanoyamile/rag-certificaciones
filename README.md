@@ -30,7 +30,7 @@ python -m venv .venv && source .venv/bin/activate
 pip install -r requirements-dev.txt
 python scripts/fetch_embedding_model.py   # modelo OSS de embeddings (113 MB)
 python -m rag.ingest                       # construye el índice
-export GROQ_API_KEY=...                    # gpt-oss vía Groq (sin credenciales: modo extractivo)
+cp .env.example .env                       # y completar GROQ_API_KEY (sin key: modo extractivo)
 python scripts/serve_local.py              # http://localhost:8000
 ```
 

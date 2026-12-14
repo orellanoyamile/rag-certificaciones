@@ -81,3 +81,19 @@ def test_provider_selection(monkeypatch):
     assert llm_mod.active_provider() == "anthropic"
     monkeypatch.setenv("GROQ_API_KEY", "y")
     assert llm_mod.active_provider() == "oss"  # auto: prioriza el modelo open source
+
+
+def test_dotenv_loader_does_not_override_and_skips_empty(tmp_path, monkeypatch):
+    import os
+
+    from rag import config
+
+    f = tmp_path / ".env"
+    f.write_text('# comentario\nGROQ_API_KEY=\nOSS_INTENT_MODEL="modelo-x"\nexport LLM_BASE_URL=http://local\n', encoding="utf-8")
+    env = {k: v for k, v in os.environ.items() if k not in ("GROQ_API_KEY", "OSS_INTENT_MODEL")}
+    env.update(RAG_LOAD_DOTENV="1", LLM_BASE_URL="https://ya-definida")
+    monkeypatch.setattr(os, "environ", env)  # entorno aislado: no contamina otros tests
+    config._load_dotenv(f)
+    assert "GROQ_API_KEY" not in env                   # vacío: no se carga
+    assert env["OSS_INTENT_MODEL"] == "modelo-x"
+    assert env["LLM_BASE_URL"] == "https://ya-definida"  # no pisa el entorno

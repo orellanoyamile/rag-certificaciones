@@ -24,6 +24,7 @@ def main() -> int:
     args = ap.parse_args()
 
     # Forzamos modo offline: la evaluación de PR tiene que ser gratis y reproducible.
+    os.environ["RAG_LOAD_DOTENV"] = "0"
     for var in ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "LLM_FORCE_ENABLE", "LLM_API_KEY", "GROQ_API_KEY", "REDIS_URL"):
         os.environ.pop(var, None)
 
