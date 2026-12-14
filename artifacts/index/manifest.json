@@ -1,0 +1,27 @@
+{
+ "index_version": "20261212-5d292a9038ab",
+ "built_at": "2026-12-12T17:17:18+00:00",
+ "embedding_model": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2 (int8)",
+ "embedding_dim": 384,
+ "chunking": {
+  "strategy": "structure-aware hierarchical (parent-child) + contextual headers",
+  "max_words": 180,
+  "min_words": 15
+ },
+ "n_chunks": 27,
+ "n_parents": 14,
+ "sources": [
+  {
+   "file": "aws-ml-specialty-mls-c01.pdf",
+   "sha256": "a0e17fac6245aa8a73719570c152fe896f378aa5526620b42f6fc3388c3a68d7",
+   "pages": 7,
+   "title": "AWS Certified Machine Learning - Specialty — Guía de examen (MLS-C01)",
+   "doc_id": "mls-c01",
+   "certification": "AWS Certified Machine Learning - Specialty",
+   "exam_code": "MLS-C01",
+   "provider": "AWS",
+   "guide_version": "2.1",
+   "language": "es"
+  }
+ ]
+}

@@ -1,0 +1,31 @@
+# Catálogo de fuentes del pipeline ETL semanal.
+# type: local  -> carpeta sincronizada (en producción: biblioteca SharePoint / Drive de RR.HH. vía Graph API)
+# type: url    -> guía pública del proveedor (descarga HTTP; se detectan cambios por sha256)
+sources:
+  - name: biblioteca-rrhh
+    type: local
+    path: data/raw
+    pattern: "*.pdf"
+
+  # Ejemplo de fuente remota (deshabilitada en la demo para que el pipeline sea reproducible offline).
+  - name: aws-exam-guides
+    type: url
+    enabled: false
+    urls:
+      - https://d1.awsstatic.com/training-and-certification/docs-ml/AWS-Certified-Machine-Learning-Specialty_Exam-Guide.pdf
+
+# Metadata de negocio por archivo (se fusiona con rag.ingest.DOC_CATALOG).
+catalog:
+  aws-ml-specialty-mls-c01.pdf:
+    doc_id: mls-c01
+    certification: AWS Certified Machine Learning - Specialty
+    exam_code: MLS-C01
+    provider: AWS
+    guide_version: "2.1"
+    language: es
+
+validation:
+  min_chunks_per_doc: 5
+  max_chunk_words: 240
+  max_drift_ratio: 0.30        # > 30 % de chunks nuevos/eliminados requiere revisión humana
+  retrieval_hit_at_5: 0.90     # smoke eval con el golden dataset (sin LLM)

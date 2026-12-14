@@ -1,0 +1,55 @@
+# ETL semanal: lunes 06:00 ART (09:00 UTC) + ejecución manual / por evento.
+# Si hay guías nuevas o modificadas, reconstruye y valida el índice y abre un PR con el diff:
+# el índice nuevo entra por el mismo pipeline CI/CD (y los mismos gates RAGAS) que el código.
+name: etl-weekly
+
+on:
+  schedule:
+    - cron: "0 9 * * 1"
+  workflow_dispatch:
+    inputs:
+      force: { description: "Reindexar aunque no haya cambios", type: boolean, default: false }
+  repository_dispatch:
+    types: [new-exam-guide]   # webhook desde SharePoint / Power Automate al subir una guía
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: etl-weekly
+  cancel-in-progress: false
+
+jobs:
+  etl:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip, cache-dependency-path: requirements-dev.txt }
+      - run: pip install -r requirements-dev.txt && python scripts/fetch_embedding_model.py
+
+      - name: Extract → detect changes → transform → validate → load
+        id: etl
+        env:
+          ETL_WEBHOOK_URL: ${{ secrets.ETL_WEBHOOK_URL }}
+        run: |
+          python -m etl.pipeline ${{ inputs.force && '--force' || '' }} --summary-out etl_summary.json
+          echo "status=$(python -c "import json;print(json.load(open('etl_summary.json'))['status'])")" >> "$GITHUB_OUTPUT"
+          { echo '```json'; cat etl_summary.json; echo '```'; } > pr_body.md
+
+      - name: Cuarentena (si falló)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with: { name: "etl-quarantine-${{ github.run_id }}", path: "data/quarantine/" }
+
+      - name: PR con el índice nuevo
+        if: steps.etl.outputs.status == 'published'
+        uses: peter-evans/create-pull-request@v7
+        with:
+          branch: etl/index-${{ github.run_id }}
+          base: develop
+          title: "ETL semanal: nueva versión del índice"
+          body-path: pr_body.md
+          add-paths: artifacts/index/
+          commit-message: "etl: actualizar índice de guías de certificación"

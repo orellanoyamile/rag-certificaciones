@@ -1,0 +1,14 @@
+-r requirements.txt
+# Ingesta / ETL
+pymupdf==2.2
+PyYAML==6.0.4
+huggingface_hub==1.33.0
+# Servidor local
+uvicorn==0.56.0
+# Calidad y evaluación
+pytest==9.2.0
+ruff
+ragas==0.4.4
+# Opcionales de producción (cache y metadata de conversaciones)
+# redis
+# psycopg[binary]

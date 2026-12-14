@@ -1,0 +1,15 @@
+.venv
+models_hf_cache
+notebooks
+docs
+tests
+eval/reports
+data/landing
+data/quarantine
+data/etl_runs
+artifacts/index_prev
+artifacts/index_staging_*
+diagrams/png
+**/__pycache__
+.pytest_cache
+.ruff_cache

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><link rel="stylesheet" href="style.css">
+<style>
+.rt { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
+.rt .lane { border: 1.5px solid #e2e8f0; border-radius: 9px; padding: 7px 10px; font-size: 11.5px; color: #334155; line-height: 1.4; background: #fff; }
+.rt .lane b { display: block; font-size: 12.5px; color: #0f172a; margin-bottom: 2px; }
+.rt .fuse { grid-column: 1 / 3; display: flex; gap: 10px; align-items: stretch; }
+.rt .fuse div { flex: 1; border-radius: 9px; padding: 7px 10px; font-size: 11.5px; line-height: 1.4; }
+.rt .rrf { background: #ecfdf5; border: 1.5px solid #99f6e4; }
+.rt .stb { background: #f5f3ff; border: 1.5px solid #ddd6fe; }
+</style></head>
+<body><div id="canvas"></div>
+<script>
+window.DIAGRAM = {
+  width: 1920, height: 1080,
+  eyebrow: "Diagrama técnico-funcional",
+  title: "RAG híbrido orquestado con LangGraph: de la guía PDF a la respuesta citada",
+  subtitle: "Indexación offline (izquierda) y grafo del agente por request (derecha). Las salidas tempranas (bloqueo, cache, respuestas directas, sin contexto) van directo a finalize.",
+  zones: [
+    { x: 36, y: 156, w: 470, h: 884, color: "#0d9488", label: "Indexación offline", sub: "rag/ingest.py · ETL semanal" },
+    { x: 530, y: 156, w: 1354, h: 690, color: "#2563eb", label: "Agente · LangGraph StateGraph", sub: "rag/agent.py · por request" },
+    { x: 530, y: 870, w: 1354, h: 170, color: "#64748b", cls: "dashed", label: "Contratos y operación" }
+  ],
+  nodes: [
+    { id: "i1", x: 60, y: 192, w: 422, h: 100, color: "#0d9488", icon: "1", title: "Parser layout-aware (PyMuPDF)", sub: "get_text('dict') por línea: fuente, tamaño, negrita, sangría · find_tables() · descarta encabezado/pie (≤ 8.5 pt, “N | PÁGINA”)" },
+    { id: "i2", x: 60, y: 306, w: 422, h: 112, color: "#0d9488", cls: "solid", icon: "2", title: "Chunker estructural jerárquico", sub: "Pila de títulos (20 pt › 12 pt › “x.y”) → secciones hoja · máx. 180 palabras cortando solo entre viñetas · fusión < 15 palabras con hermana · overlap = frase introductoria de la lista · tablas atómicas" },
+    { id: "i3", x: 60, y: 432, w: 422, h: 88, color: "#0d9488", icon: "3", title: "Contextual header + metadata", sub: "index_text = breadcrumb + texto · doc_id, examen, versión, páginas, parent_id, content_hash" },
+    { id: "i4", x: 60, y: 534, w: 422, h: 100, color: "#0d9488", icon: "4", title: "Embeddings open source (CPU)", sub: "paraphrase-multilingual-MiniLM-L12-v2 · ONNX int8 (118 MB) · 384 d · mean pooling + L2 · mismo artefacto en ETL y runtime" },
+    { id: "i5", x: 60, y: 648, w: 422, h: 88, color: "#0d9488", icon: "5", title: "Índice léxico BM25 (Okapi)", sub: "k1 = 1.4, b = 0.6 · minúsculas sin tildes · stopwords ES/EN · Snowball ES · siglas sin stemming (MLS-C01, L1/L2)" },
+    { id: "i6", x: 60, y: 750, w: 422, h: 110, color: "#0d9488", icon: "6", title: "Artefactos versionados", sub: "chunks.json · parents.json · embeddings.npy · manifest.json → object storage + vector DB. index_version = fecha + hash de contenido" },
+    { id: "i7", x: 60, y: 878, w: 422, h: 140, color: "#0d9488", cls: "ghost", title: "Validaciones antes de publicar", items: ["n.º de chunks y delta vs. versión anterior", "chunks vacíos / duplicados (content_hash)", "dimensión de embeddings y normas", "hit@5 sobre golden dataset (sin LLM)"] },
+
+    { id: "n1", x: 562, y: 194, w: 244, h: 108, color: "#e11d48", num: "1", title: "guardrails", sub: "Longitud ≤ 800 · patrones de prompt-injection · redacción de PII (email, DNI, CUIL, teléfono)" },
+    { id: "n2", x: 840, y: 194, w: 252, h: 108, color: "#d97706", num: "2", title: "exact_cache · L1", sub: "sha256(pregunta normalizada + index_version) · solo primer turno (sin historial)" },
+    { id: "n3", x: 1126, y: 186, w: 340, h: 124, color: "#7c3aed", cls: "solid", num: "3", title: "detect_intent · gpt-oss-20b", sub: "Structured output (JSON Schema): intent ∈ {consulta, saludo, gestión RR.HH., fuera de alcance} + standalone_query (resuelve historial, traduce a ES, agrega sinónimos) · reasoning = low" },
+    { id: "n4", x: 1500, y: 194, w: 356, h: 108, color: "#7c3aed", num: "3b", title: "direct_reply", sub: "Saludo con ejemplos · derivación a RR.HH. · límite de alcance. Determinista, sin LLM ni retrieval" },
+
+    { id: "n5", x: 562, y: 384, w: 244, h: 112, color: "#d97706", num: "4", title: "semantic_cache · L2", sub: "Embedding de standalone_query · coseno ≥ 0.93 contra consultas cacheadas de la misma versión" },
+    { id: "n6", x: 840, y: 360, w: 626, h: 196, color: "#0d9488", num: "5", title: "retrieve · búsqueda híbrida", html: `
+      <div class="rt">
+        <div class="lane"><b>BM25 · top 20</b>Términos exactos: “750”, “MLS-C01”, “Kinesis Firehose”</div>
+        <div class="lane"><b>Denso · top 20</b>Paráfrasis e idioma: “nota para aprobar” ≈ “puntuación mínima”</div>
+        <div class="fuse">
+          <div class="rrf"><b>Reciprocal Rank Fusion</b><br>score(d) = Σ wᵢ / (60 + rankᵢ(d)) → top 5</div>
+          <div class="stb"><b>Small-to-big</b><br>≥ 2 hijos del mismo padre → se entrega el dominio completo</div>
+        </div>
+      </div>` },
+    { id: "n7", x: 1500, y: 404, w: 176, h: 104, color: "#64748b", cls: "diamond", num: "6", title: "¿relevante?", sub: "max cos ≥ 0.27 ó BM25 ≥ 2" },
+    { id: "n8", x: 1704, y: 404, w: 152, h: 104, color: "#64748b", cls: "ghost", num: "6b", title: "no_context", sub: "“La guía no lo especifica” + canal RR.HH." },
+
+    { id: "n9", x: 840, y: 598, w: 420, h: 126, color: "#2563eb", cls: "solid", num: "7", title: "generate · gpt-oss-120b", sub: "LLM open source (Apache 2.0) vía API compatible con OpenAI · fuentes numeradas &lt;fuente id, sección, páginas&gt; · responde solo con fuentes y cita [n] · reintentos ante 429 · sin LLM → modo extractivo" },
+    { id: "n10", x: 1296, y: 610, w: 250, h: 102, color: "#d97706", num: "8", title: "cache_write", sub: "L1 + L2 · TTL 24 h · Redis compartido entre instancias" },
+    { id: "n11", x: 562, y: 764, w: 1294, h: 62, color: "#0f172a", num: "9", title: "finalize · persiste metadata del turno (PostgreSQL: conversations / turns / feedback) · métricas y trazas OpenTelemetry por nodo · respuesta JSON con citas, intención, cache, timings y chunks recuperados" }
+  ],
+  notes: [
+    { x: 556, y: 902, w: 400, h: 120, cls: "card", html: `<h4>AgentState (TypedDict)</h4><div class="mono" style="line-height:1.5;color:#334155">question · history[-6:] · guard · intent · standalone_query · query_vec · retrieved · contexts · answer · citations · cache_hit · timings · usage · model</div>` },
+    { x: 972, y: 902, w: 300, h: 120, cls: "card", html: `<h4>API (FastAPI)</h4><div class="mono" style="line-height:1.55;color:#334155">POST /api/chat<br>POST /api/feedback<br>GET&nbsp; /api/health · /api/metrics</div><div style="font-size:11.5px;color:#64748b;margin-top:4px">rate limit por IP · CORS · warmup en cold start</div>` },
+    { x: 1288, y: 902, w: 280, h: 120, cls: "card", html: `<h4>Modelos</h4><div style="font-size:12px;line-height:1.5;color:#334155">LLM: <b>gpt-oss-120b / 20b</b> (open source, Apache-2.0); Claude opcional<br>Embeddings: <b>MiniLM-L12 multilingüe</b> (open source, Apache-2.0)</div>` },
+    { x: 1584, y: 902, w: 282, h: 120, cls: "card", html: `<h4>Ejemplo de traza</h4><div class="mono" style="line-height:1.5;color:#334155">intent=consulta_certificacion<br>retrieve 3 ms · cache miss<br>top-1 “Resultados del examen” p.2</div>` }
+  ],
+  edges: [
+    { from: "i1", to: "i2", sides: "bt", cls: "teal" }, { from: "i2", to: "i3", sides: "bt", cls: "teal" },
+    { from: "i3", to: "i4", sides: "bt", cls: "teal" }, { from: "i4", to: "i5", sides: "bt", cls: "teal" },
+    { from: "i5", to: "i6", sides: "bt", cls: "teal" },
+    { from: "i6", to: "n6", sides: "rl", via: [[518, 805], [518, 540]], o2: 82, cls: "teal dash", label: "carga en cold start", lt: 0.5 },
+
+    { from: "n1", to: "n2", cls: "blue", label: "ok" },
+    { from: "n2", to: "n3", cls: "blue", label: "miss" },
+    { from: "n3", to: "n4", cls: "violet", label: "otras" },
+    { from: "n3", to: "n5", sides: "bt", via: [[1296, 340], [684, 340]], cls: "blue", label: "consulta_certificacion", lt: 0.55 },
+    { from: "n5", to: "n6", cls: "blue", label: "miss" },
+    { from: "n6", to: "n7", cls: "blue" },
+    { from: "n7", to: "n8", cls: "slate dash", label: "no" },
+    { from: "n7", to: "n9", sides: "bt", via: [[1588, 576], [1050, 576]], cls: "blue", label: "sí", lt: 0.2 },
+    { from: "n9", to: "n10", cls: "blue" },
+    { from: "n10", to: "n11", sides: "bt", o2: 212, cls: "blue" },
+
+    { from: "n1", to: "n11", sides: "ll", via: [[546, 248], [546, 795]], cls: "rose dash", label: "bloqueado", lt: 0.12, lx: 0 },
+    { from: "n2", to: "n11", sides: "bl", via: [[966, 322], [552, 322], [552, 795]], noArrow: true, cls: "amber dash", label: "hit", lt: 0.75 },
+    { from: "n5", to: "n11", sides: "bt", o2: -525, cls: "amber dash", label: "hit" },
+    { from: "n4", to: "n11", sides: "rr", via: [[1870, 248], [1870, 795]], cls: "violet dash" },
+    { from: "n8", to: "n11", sides: "bt", o2: 571, cls: "slate dash" }
+  ],
+  footer: "Implementación: rag/pdf_parser.py · rag/chunking.py · rag/retrieval.py · rag/cache.py · rag/agent.py · api/index.py"
+};
+</script>
+<script src="engine.js"></script>
+</body></html>

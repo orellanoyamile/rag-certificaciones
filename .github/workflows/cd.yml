@@ -1,0 +1,144 @@
+# CD: dev → uat → prd. Se despliega SIEMPRE el mismo commit; cada promoción exige su quality gate RAGAS.
+#
+#   develop     → CI → deploy DEV → gate RAGAS (umbrales UAT, dataset completo)
+#   release/**  → ... → deploy UAT → gate RAGAS (umbrales PRD + 100 % casos de alto riesgo)
+#   tag v*      → ... → aprobación manual (environment prd: required reviewers) → deploy PRD
+#
+# Cada GitHub Environment (dev / uat / prd) tiene sus propios secretos:
+#   VERCEL_TOKEN, VERCEL_ORG_ID, VERCEL_PROJECT_ID (un proyecto Vercel por ambiente),
+#   GROQ_API_KEY (LLM open source del agente y juez RAGAS; o ANTHROPIC_API_KEY para Claude), EVAL_TOKEN (el agente devuelve contextos a la evaluación).
+name: cd
+
+on:
+  push:
+    branches: [develop, "release/**"]
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: cd-${{ github.ref }}
+  cancel-in-progress: false   # nunca cortar un deploy a la mitad
+
+env:
+  PYTHON_VERSION: "3.12"
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  deploy-dev:
+    needs: ci
+    runs-on: ubuntu-latest
+    environment: { name: dev, url: "${{ steps.deploy.outputs.url }}" }
+    outputs: { url: "${{ steps.deploy.outputs.url }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/vercel-deploy
+        id: deploy
+        with:
+          token: ${{ secrets.VERCEL_TOKEN }}
+          org-id: ${{ secrets.VERCEL_ORG_ID }}
+          project-id: ${{ secrets.VERCEL_PROJECT_ID }}
+          production: "true"   # un proyecto Vercel por ambiente: "production" = URL estable del ambiente
+      - name: Smoke tests
+        run: |
+          curl -fsS "${{ steps.deploy.outputs.url }}/api/health"
+          curl -fsS -X POST "${{ steps.deploy.outputs.url }}/api/chat" -H 'content-type: application/json' \
+               -d '{"question":"¿Cuál es el puntaje mínimo para aprobar?"}' | grep -q 750
+
+  gate-uat:
+    name: "Gate 1 · RAGAS → UAT"
+    needs: deploy-dev
+    runs-on: ubuntu-latest
+    environment: dev
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "${{ env.PYTHON_VERSION }}", cache: pip, cache-dependency-path: requirements-dev.txt }
+      - run: pip install -r requirements-dev.txt && python scripts/fetch_embedding_model.py
+      - name: RAGAS · golden dataset completo
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          EVAL_TOKEN: ${{ secrets.EVAL_TOKEN }}
+        run: python -m eval.run_ragas --gate uat --base-url "${{ needs.deploy-dev.outputs.url }}"
+      - if: always()
+        run: cat eval/reports/ragas_uat.md >> "$GITHUB_STEP_SUMMARY"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: "ragas-uat-${{ github.sha }}", path: eval/reports/ }
+
+  deploy-uat:
+    needs: gate-uat
+    if: startsWith(github.ref, 'refs/heads/release/') || startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    environment: { name: uat, url: "${{ steps.deploy.outputs.url }}" }
+    outputs: { url: "${{ steps.deploy.outputs.url }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/vercel-deploy
+        id: deploy
+        with:
+          token: ${{ secrets.VERCEL_TOKEN }}
+          org-id: ${{ secrets.VERCEL_ORG_ID }}
+          project-id: ${{ secrets.VERCEL_PROJECT_ID }}
+          production: "true"
+      - name: E2E + carga (k6, p95 < 6 s)
+        run: |
+          curl -fsS "${{ steps.deploy.outputs.url }}/api/health"
+          # docker run --rm -i grafana/k6 run - < tests/load/k6_chat.js   (habilitar con presupuesto de tokens)
+
+  gate-prd:
+    name: "Gate 2 · RAGAS → PRD (alto riesgo)"
+    needs: deploy-uat
+    runs-on: ubuntu-latest
+    environment: uat
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "${{ env.PYTHON_VERSION }}", cache: pip, cache-dependency-path: requirements-dev.txt }
+      - run: pip install -r requirements-dev.txt && python scripts/fetch_embedding_model.py
+      - name: Baseline de producción (último reporte aprobado)
+        continue-on-error: true
+        uses: dawidd6/action-download-artifact@v6
+        with: { name: ragas-prd-baseline, path: eval/baseline, workflow: cd.yml, if_no_artifact_found: warn }
+      - name: RAGAS · dataset completo + 100 % de casos de alto riesgo
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          EVAL_TOKEN: ${{ secrets.EVAL_TOKEN }}
+        run: python -m eval.run_ragas --gate prd --base-url "${{ needs.deploy-uat.outputs.url }}" --baseline eval/baseline/ragas_prd.json
+      - if: always()
+        run: cat eval/reports/ragas_prd.md >> "$GITHUB_STEP_SUMMARY"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: "ragas-prd-${{ github.sha }}", path: eval/reports/ }
+
+  deploy-prd:
+    needs: gate-prd
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    # Environment "prd" con required reviewers (RR.HH. + líder técnico): aprobación manual = sign-off.
+    environment: { name: prd, url: "${{ steps.deploy.outputs.url }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/vercel-deploy
+        id: deploy
+        with:
+          token: ${{ secrets.VERCEL_TOKEN }}
+          org-id: ${{ secrets.VERCEL_ORG_ID }}
+          project-id: ${{ secrets.VERCEL_PROJECT_ID }}
+          production: "true"
+      - name: Verificación post-deploy (rollback automático si falla)
+        run: |
+          for i in 1 2 3; do
+            curl -fsS "${{ steps.deploy.outputs.url }}/api/health" && exit 0; sleep 10
+          done
+          echo "::error::health check falló, rollback"; npx vercel@latest rollback --yes --token "${{ secrets.VERCEL_TOKEN }}"; exit 1
+      - name: Guardar baseline de producción
+        uses: actions/download-artifact@v4
+        with: { name: "ragas-prd-${{ github.sha }}", path: eval/reports }
+      - uses: actions/upload-artifact@v4
+        with: { name: ragas-prd-baseline, path: eval/reports/ragas_prd.json, overwrite: true }

@@ -1,0 +1,19 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.env
+.env.*
+.vercel/
+models_hf_cache/
+# el binario del modelo (113 MB) se descarga con scripts/fetch_embedding_model.py
+artifacts/embedding_model/model.onnx
+artifacts/embedding_model/tokenizer.json
+artifacts/index_prev/
+artifacts/index_staging_*/
+data/landing/
+data/quarantine/
+data/etl_runs/
+eval/reports/
+.DS_Store
+.vercel

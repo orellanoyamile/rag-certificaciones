@@ -1,0 +1,28 @@
+# Umbrales de los quality gates del pipeline CI/CD.
+# ci  : retrieval determinista (sin LLM) en cada Pull Request.
+# uat : RAGAS sobre el dataset completo antes de promover develop -> release/* (UAT).
+# prd : RAGAS sobre casos de alto riesgo + dataset completo antes de promover a producción.
+retrieval:
+  hit_at_5: 0.90
+  mrr: 0.70
+  routing_accuracy: 0.90      # intent correcto en modo offline (heurístico)
+
+uat:
+  scope: all
+  faithfulness: 0.85
+  answer_relevancy: 0.80
+  context_precision: 0.75
+  context_recall: 0.80
+  critical_pass_rate: 0.80    # must_contain / abstención en casos de alto riesgo
+  max_regression_pts: 3
+
+prd:
+  scope: all
+  faithfulness: 0.85
+  answer_relevancy: 0.85
+  context_precision: 0.80
+  context_recall: 0.90
+  high_risk:
+    faithfulness: 0.95
+    critical_pass_rate: 1.00  # 100 % de los casos críticos
+  max_regression_pts: 2

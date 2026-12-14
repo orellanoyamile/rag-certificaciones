@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><link rel="stylesheet" href="style.css">
+<style>
+.eq { margin-top: 6px; font-size: 10.5px; color: #64748b; line-height: 1.35; }
+.eq b { color: #475569; font-weight: 600; }
+.pe { position: absolute; right: 8px; bottom: 8px; font-size: 10px; font-weight: 800; color: #fff; background: #0f172a; padding: 1px 6px; border-radius: 5px; letter-spacing: 0.04em; }
+</style></head>
+<body><div id="canvas"></div>
+<script>
+const EQ = (az, aws, gcp) => `<div class="eq"><b>Azure</b> ${az} · <b>AWS</b> ${aws} · <b>GCP</b> ${gcp}</div>`;
+window.DIAGRAM = {
+  width: 1920, height: 1080,
+  eyebrow: "IAD · Infrastructure Architecture Diagram (cloud-agnostic)",
+  title: "Infraestructura de producción del agente RAG",
+  subtitle: "Componentes agnósticos a la nube (equivalencias Azure · AWS · GCP). Los datos no salen de la red privada; la única salida a internet es la API del LLM, vía firewall con allowlist.",
+  zones: [
+    { x: 30, y: 160, w: 242, h: 760, color: "#0f172a", cls: "dashed", label: "Usuarios e identidad" },
+    { x: 286, y: 160, w: 270, h: 760, color: "#2563eb", cls: "dashed", label: "Borde y frontend" },
+    { x: 572, y: 160, w: 978, h: 760, color: "#0d9488", label: "Red virtual privada (VNet / VPC)", sub: "región primaria · zonas de disponibilidad" },
+    { x: 592, y: 200, w: 938, h: 248, color: "#2563eb", cls: "clear", label: "snet-app", sub: "VNet integration · managed identity" },
+    { x: 592, y: 478, w: 938, h: 250, color: "#7c3aed", cls: "clear", label: "snet-private-endpoints", sub: "Private Link + Private DNS zones" },
+    { x: 592, y: 758, w: 938, h: 132, color: "#e11d48", cls: "clear", label: "snet-egress", sub: "salida controlada" },
+    { x: 1566, y: 160, w: 324, h: 760, color: "#d97706", cls: "dashed", label: "Plataforma, LLM y observabilidad" },
+    { x: 30, y: 944, w: 1860, h: 104, color: "#475569", cls: "dashed", label: "DevOps, IaC y ambientes", sub: "dev · uat · prd aislados (suscripciones / cuentas y VNets separadas)" }
+  ],
+  nodes: [
+    { id: "u1", x: 48, y: 196, w: 206, h: 84, color: "#0f172a", cls: "solid", icon: "👤", title: "Empleados", sub: "Navegador / Teams (canal futuro)" },
+    { id: "u2", x: 48, y: 330, w: 206, h: 128, color: "#0f172a", icon: "ID", title: "IdP corporativo (SSO)", sub: "OIDC / OAuth 2.0 · grupos y roles (empleado, RR.HH.)", html: EQ("Entra ID", "IAM Identity Center / Cognito", "Cloud Identity") },
+    { id: "u3", x: 48, y: 600, w: 206, h: 120, color: "#0f172a", icon: "HR", title: "RR.HH. / dueños de contenido", sub: "Publican guías PDF en la carpeta fuente (SharePoint / Drive)" },
+
+    { id: "e1", x: 302, y: 190, w: 238, h: 116, color: "#2563eb", icon: "⛨", title: "DNS + CDN + WAF", sub: "TLS, DDoS, reglas OWASP, bot protection", html: EQ("Front Door", "CloudFront + WAF", "Cloud CDN + Armor") },
+    { id: "e2", x: 302, y: 334, w: 238, h: 112, color: "#2563eb", icon: "▣", title: "Frontend · Web App", sub: "SPA estática (chat) · login OIDC (PKCE)", html: EQ("Static Web Apps", "Amplify / S3", "Firebase Hosting") },
+    { id: "e3", x: 302, y: 478, w: 238, h: 140, color: "#2563eb", cls: "solid", icon: "⇄", title: "API Gateway", sub: "Valida JWT · rate limit y cuotas por usuario · versionado de API · ingreso privado a la VNet", html: '<div class="eq" style="color:rgba(255,255,255,.8)"><b style="color:#fff">Azure</b> APIM · <b style="color:#fff">AWS</b> API GW · <b style="color:#fff">GCP</b> Apigee</div>' },
+
+    { id: "a1", x: 610, y: 236, w: 312, h: 194, color: "#2563eb", cls: "solid", icon: "ƒ", title: "Function App · Agente RAG", sub: "Python · FastAPI + LangGraph · stateless, autoscaling por demanda · warmup / instancias mínimas en prd", html: '<div class="eq" style="color:rgba(255,255,255,.8)"><b style="color:#fff">Azure</b> Functions Premium · <b style="color:#fff">AWS</b> Lambda · <b style="color:#fff">GCP</b> Cloud Run</div>' },
+    { id: "a2", x: 940, y: 236, w: 282, h: 194, color: "#0d9488", icon: "⟳", title: "Function App · ETL / Indexer", sub: "Timer semanal + trigger por nuevo blob · parse, chunking, embeddings, upsert y versionado del índice", html: EQ("Functions / Data Factory", "Lambda + Step Functions", "Cloud Run Jobs + Workflows") },
+    { id: "a3", x: 1240, y: 236, w: 272, h: 194, color: "#7c3aed", icon: "≋", title: "Modelo de embeddings (OSS)", sub: "MiniLM multilingüe ONNX en proceso (demo) → endpoint dedicado para bge-m3 / e5-large en prd", html: EQ("Container Apps / AML", "SageMaker endpoint", "Vertex AI endpoint") },
+
+    { id: "p1", x: 610, y: 516, w: 172, h: 196, color: "#7c3aed", icon: "◈", title: "Vector DB", sub: "Índice híbrido: vectores + BM25 · alias por versión (blue/green)", html: EQ("AI Search / pgvector", "OpenSearch", "Vertex Vector Search") + '<span class="pe">PE</span>' },
+    { id: "p2", x: 796, y: 516, w: 172, h: 196, color: "#7c3aed", icon: "🐘", title: "PostgreSQL", sub: "Metadata de conversaciones, turnos, feedback y evaluaciones · HA zonal", html: EQ("Flexible Server", "RDS / Aurora", "Cloud SQL") + '<span class="pe">PE</span>' },
+    { id: "p3", x: 982, y: 516, w: 172, h: 196, color: "#d97706", icon: "⚡", title: "Cache Redis", sub: "Cache exacta + semántica de respuestas y embeddings · TTL 24 h", html: EQ("Cache for Redis", "ElastiCache", "Memorystore") + '<span class="pe">PE</span>' },
+    { id: "p4", x: 1168, y: 516, w: 172, h: 196, color: "#0d9488", icon: "▤", title: "Blob / Object Storage", sub: "raw/ (PDF) · chunks/ (JSON) · artefactos por versión · versioning + lifecycle", html: EQ("Blob Storage", "S3", "GCS") + '<span class="pe">PE</span>' },
+    { id: "p5", x: 1354, y: 516, w: 158, h: 196, color: "#e11d48", icon: "🔑", title: "Key Vault", sub: "API key del LLM, cadenas de conexión, rotación", html: EQ("Key Vault", "Secrets Manager", "Secret Manager") + '<span class="pe">PE</span>' },
+
+    { id: "g1", x: 610, y: 792, w: 430, h: 84, color: "#e11d48", icon: "⇢", title: "NAT Gateway + Firewall de egreso", sub: "Allowlist FQDN del proveedor LLM (api.groq.com) · IP de salida fija · inspección y logs de flujo" },
+    { id: "g2", x: 1060, y: 792, w: 452, h: 84, color: "#64748b", cls: "ghost", title: "Seguridad de red", sub: "NSG / Security Groups: deny-all inbound salvo API Gateway · sin IPs públicas · TLS 1.2+ · cifrado en reposo con CMK" },
+
+    { id: "r1", x: 1584, y: 196, w: 290, h: 132, color: "#d97706", cls: "solid", icon: "✦", title: "LLM open source · gpt-oss", sub: "gpt-oss-120b (respuesta) + gpt-oss-20b (intención), API compatible con OpenAI. Prod: vLLM en GPU dentro de la VNet, o Claude como opción paga" },
+    { id: "r2", x: 1584, y: 352, w: 290, h: 132, color: "#0f172a", icon: "◔", title: "Monitoreo (OpenTelemetry)", sub: "Logs estructurados, métricas (p50/p95, error rate, cache hit) y trazas por nodo · dashboards y alertas", html: EQ("Azure Monitor + App Insights", "CloudWatch + X-Ray", "Cloud Monitoring") },
+    { id: "r3", x: 1584, y: 508, w: 290, h: 116, color: "#7c3aed", icon: "◎", title: "Observabilidad LLM", sub: "Langfuse (self-hosted) / LangSmith: prompts, tokens, costo por turno, feedback y evaluación online" },
+    { id: "r4", x: 1584, y: 648, w: 290, h: 124, color: "#e11d48", icon: "⚖", title: "Auditoría y SIEM", sub: "Logs de acceso y de control plane, inmutables (WORM, 1 año) · detección de abuso / prompt injection", html: EQ("Sentinel", "CloudTrail + Security Hub", "Cloud Audit Logs + Chronicle") },
+    { id: "r5", x: 1584, y: 796, w: 290, h: 104, color: "#64748b", cls: "ghost", title: "Continuidad (DR)", sub: "Región secundaria pasiva · réplica de PostgreSQL · storage geo-redundante · índice reconstruible desde blobs" },
+
+    { id: "d1", x: 50, y: 972, w: 250, h: 62, color: "#475569", cls: "tiny", title: "Repositorio Git", sub: "código, prompts, golden dataset" },
+    { id: "d2", x: 340, y: 972, w: 360, h: 62, color: "#475569", cls: "tiny", title: "CI/CD · GitHub Actions", sub: "tests · eval RAGAS como gate · aprobaciones por ambiente" },
+    { id: "d3", x: 740, y: 972, w: 300, h: 62, color: "#475569", cls: "tiny", title: "Container Registry", sub: "imágenes firmadas + SBOM" },
+    { id: "d4", x: 1080, y: 972, w: 330, h: 62, color: "#475569", cls: "tiny", title: "IaC · Terraform", sub: "mismos módulos para dev / uat / prd" },
+    { id: "d5", x: 1450, y: 972, w: 420, h: 62, color: "#475569", cls: "tiny", title: "Ambientes dev · uat · prd", sub: "secretos y datos separados · despliegue canary / blue-green en prd" }
+  ],
+  edges: [
+    { from: "u1", to: "e1", sides: "rl", o1: -6, cls: "blue thick", label: "HTTPS" },
+    { from: "u1", to: "u2", sides: "bt", cls: "slate dash", label: "login OIDC", both: true },
+    { from: "e1", to: "e2", sides: "bt", cls: "blue" },
+    { from: "e2", to: "e3", sides: "bt", cls: "blue", label: "/api/chat + JWT" },
+    { from: "u2", to: "e3", sides: "rl", via: [[280, 394], [280, 548]], cls: "slate dash", label: "JWKS", lt: 0.5 },
+    { from: "e3", to: "a1", sides: "rl", via: [[580, 548], [580, 333]], cls: "blue thick", label: "ingreso privado", lt: 0.6 },
+
+    { from: "a1", to: "a3", sides: "tt", via: [[766, 218], [1376, 218]], cls: "violet", label: "embedding de la consulta", lt: 0.55 },
+    { from: "a2", to: "a3", sides: "rl", cls: "violet", label: "batch" },
+    { from: "a1", to: "p1", sides: "bt", my: 458, cls: "violet dash" },
+    { from: "a1", to: "p2", sides: "bt", my: 458, cls: "violet dash" },
+    { from: "a1", to: "p3", sides: "bt", my: 458, cls: "violet dash" },
+    { from: "a1", to: "p4", sides: "bt", my: 458, cls: "violet dash" },
+    { from: "a1", to: "p5", sides: "bt", my: 458, cls: "violet dash", label: "acceso privado vía Private Endpoints (sin tráfico público)", lt: 0.74 },
+    { from: "a2", to: "p4", sides: "bt", o1: 60, o2: 40, my: 490, cls: "teal" },
+    { from: "a2", to: "p1", sides: "bt", o1: -60, o2: 40, my: 498, cls: "teal" },
+
+    { from: "u3", to: "p4", sides: "rb", via: [[562, 660], [562, 742], [1254, 742]], cls: "teal dash", label: "landing de guías PDF (raw/)", lt: 0.35 },
+    { from: "a1", to: "g1", sides: "ll", o1: 67, via: [[600, 400], [600, 834]], cls: "rose" },
+    { from: "g1", to: "r1", sides: "br", via: [[825, 904], [1556, 904], [1556, 262], [1584, 262]], noArrow: false, cls: "rose thick", label: "HTTPS · API key desde Key Vault", lt: 0.5 },
+    { from: "a3", to: "r2", sides: "rl", via: [[1548, 333], [1548, 418]], cls: "slate dash", label: "OTel", lt: 0.5 },
+    { from: "r2", to: "r3", sides: "bt", cls: "slate dash" },
+    { from: "r3", to: "r4", sides: "bt", cls: "slate dash" },
+
+    { from: "d1", to: "d2", cls: "slate" }, { from: "d2", to: "d3", cls: "slate" }, { from: "d3", to: "d4", cls: "slate" }, { from: "d4", to: "d5", cls: "slate" }
+  ],
+  notes: [
+    { x: 48, y: 740, w: 206, h: 168, cls: "card", html: `<h4>Referencias</h4><div style="display:grid;gap:5px;font-size:11.5px;color:#334155">
+      <span><i style="display:inline-block;width:22px;border-top:2.4px solid #2563eb;vertical-align:middle;margin-right:6px"></i>request de usuario</span>
+      <span><i style="display:inline-block;width:22px;border-top:2.4px dashed #7c3aed;vertical-align:middle;margin-right:6px"></i>Private Endpoint</span>
+      <span><i style="display:inline-block;width:22px;border-top:2.4px solid #0d9488;vertical-align:middle;margin-right:6px"></i>ingesta / ETL</span>
+      <span><i style="display:inline-block;width:22px;border-top:2.4px dashed #64748b;vertical-align:middle;margin-right:6px"></i>telemetría / identidad</span>
+      <span><i style="display:inline-block;width:22px;border-top:2.4px solid #e11d48;vertical-align:middle;margin-right:6px"></i>egreso a internet</span></div>` }
+  ],
+  footer: "Demo desplegado en Vercel (frontend estático + función Python) · el diseño de producción reemplaza los artefactos en memoria por Vector DB, Redis y PostgreSQL privados"
+};
+</script>
+<script src="engine.js"></script>
+</body></html>

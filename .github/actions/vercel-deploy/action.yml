@@ -1,0 +1,31 @@
+name: vercel-deploy
+description: Build + deploy del frontend estático y la función Python con la CLI de Vercel
+inputs:
+  token: { required: true }
+  org-id: { required: true }
+  project-id: { required: true }
+  production: { required: false, default: "false" }
+outputs:
+  url: { description: URL del deployment, value: "${{ steps.deploy.outputs.url }}" }
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with: { python-version: "3.12" }
+    - name: Modelo de embeddings
+      shell: bash
+      run: pip install -q huggingface_hub==1.33.0 && python scripts/fetch_embedding_model.py
+    - name: vercel deploy
+      id: deploy
+      shell: bash
+      env:
+        VERCEL_ORG_ID: ${{ inputs.org-id }}
+        VERCEL_PROJECT_ID: ${{ inputs.project-id }}
+      run: |
+        PROD=$([ "${{ inputs.production }}" = "true" ] && echo "--prod" || echo "")
+        ENVIRONMENT=$([ -n "$PROD" ] && echo production || echo preview)
+        npx --yes vercel@latest pull --yes --environment=$ENVIRONMENT --token "${{ inputs.token }}"
+        npx --yes vercel@latest build $PROD --token "${{ inputs.token }}"
+        URL=$(npx --yes vercel@latest deploy --prebuilt $PROD --token "${{ inputs.token }}")
+        echo "url=$URL" >> "$GITHUB_OUTPUT"
+        echo "Desplegado en $URL"

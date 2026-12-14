@@ -1,0 +1,721 @@
+[
+ {
+  "id": "mls-c01::000",
+  "doc_id": "mls-c01",
+  "text": "El examen AWS Certified Machine Learning - Specialty (MLS-C01) está dirigido a personas que desempeñan roles de desarrollo de inteligencia artificial o machine learning (IA/ML) o ciencia de datos. El examen certifica la capacidad de un candidato para diseñar, crear, implementar, optimizar, entrenar, ajustar y mantener soluciones de ML para determinados problemas empresariales mediante la nube de AWS. En este examen, también se certifica la capacidad de un candidato para completar las siguientes tareas:\n- seleccionar y justificar el enfoque de ML adecuado para un problema empresarial determinado\n- identificar los servicios de AWS adecuados para implementar soluciones de ML\n- diseñar e implementar soluciones de ML escalables, rentables, fiables y seguras\nNOTA: El examen AWS Certified Machine Learning - Specialty está disponible actualmente en inglés, japonés, chino simplificado y coreano.",
+  "breadcrumb": "AWS Certified Machine Learning - Specialty — Guía de examen (MLS-C01) > Introducción",
+  "section_path": [
+   "Introducción"
+  ],
+  "pages": [
+   1
+  ],
+  "kind": "text",
+  "parent_id": "mls-c01::p::f7157413",
+  "words": 131,
+  "content_hash": "674eb26961a7e64d",
+  "metadata": {
+   "doc_title": "AWS Certified Machine Learning - Specialty — Guía de examen (MLS-C01)",
+   "doc_id": "mls-c01",
+   "certification": "AWS Certified Machine Learning - Specialty",
+   "exam_code": "MLS-C01",
+   "provider": "AWS",
+   "guide_version": "2.1",
+   "language": "es"
+  }
+ },
+ {
+  "id": "mls-c01::001",
+  "doc_id": "mls-c01",
+  "text": "Se espera que el candidato objetivo tenga 2 años o más de experiencia práctica en el desarrollo, la arquitectura y la ejecución de cargas de trabajo de aprendizaje profundo o ML en la nube de AWS.",
+  "breadcrumb": "AWS Certified Machine Learning - Specialty — Guía de examen (MLS-C01) > Descripción del candidato objetivo",
+  "section_path": [
+   "Descripción del candidato objetivo"
+  ],
+  "pages": [
+   1
+  ],
+  "kind": "text",
+  "parent_id": "mls-c01::p::f8c76b38",
+  "words": 36,
+  "content_hash": "5ffd29f85ef829bd",
+  "metadata": {
+   "doc_title": "AWS Certified Machine Learning - Specialty — Guía de examen (MLS-C01)",
+   "doc_id": "mls-c01",
+   "certification": "AWS Certified Machine Learning - Specialty",
+   "exam_code": "MLS-C01",
+   "provider": "AWS",
+   "guide_version": "2.1",
+   "language": "es"
+  }
+ },
+ {
+  "id": "mls-c01::002",
+  "doc_id": "mls-c01",
+  "text": "El candidato objetivo debe tener los siguientes conocimientos:\n- la capacidad de expresar la intuición detrás de los algoritmos básicos de ML\n- experiencia realizando una optimización básica de hiperparámetros\n- experiencia con marcos de trabajo de aprendizaje profundo y ML\n- la capacidad de seguir las prácticas recomendadas de entrenamiento con modelos\n- la capacidad de seguir las prácticas recomendadas de implementación\n- la capacidad de seguir las prácticas recomendadas operativas",
+  "breadcrumb": "AWS Certified Machine Learning - Specialty — Guía de examen (MLS-C01) > Descripción del candidato objetivo > Conocimientos recomendados de AWS",
+  "section_path": [
+   "Descripción del candidato objetivo",
+   "Conocimientos recomendados de AWS"
+  ],
+  "pages": [
+   1
+  ],
+  "kind": "text",
+  "parent_id": "mls-c01::p::db82d118",
+  "words": 72,
+  "content_hash": "592b0d70dae5eeb9",
+  "metadata": {
+   "doc_title": "AWS Certified Machine Learning - Specialty — Guía de examen (MLS-C01)",
+   "doc_id": "mls-c01",
+   "certification": "AWS Certified Machine Learning - Specialty",
+   "exam_code": "MLS-C01",
+   "provider": "AWS",
+   "guide_version": "2.1",
+   "language": "es"
+  }
+ },
+ {
+  "id": "mls-c01::003",
+  "doc_id": "mls-c01",
+  "text": "A continuación, se muestra una lista parcial de las tareas de trabajo relacionadas que no se espera que el candidato objetivo pueda realizar. Se considera que lo siguiente está fuera del alcance del examen:\n- desarrollo de algoritmos extensos o complejos\n- optimización amplia de hiperparámetros\n- demostraciones y cálculos matemáticos complejos\n- conocimientos avanzados en redes y diseño de redes\n- conceptos avanzados de bases de datos, seguridad y DevOps\n- tareas relacionadas con DevOps para Amazon EMR\nPara ver una lista detallada de las herramientas y tecnologías específicas que podrían abordarse en el examen, así como listas de los servicios de AWS que se encuentran dentro y fuera del alcance, consulte el Apéndice.",
+  "breadcrumb": "AWS Certified Machine Learning - Specialty — Guía de examen (MLS-C01) > Descripción del candidato objetivo > Conocimientos recomendados de AWS > ¿Qué se considera fuera del alcance del candidato objetivo?",
+  "section_path": [
+   "Descripción del candidato objetivo",
+   "Conocimientos recomendados de AWS",
+   "¿Qué se considera fuera del alcance del candidato objetivo?"
+  ],
+  "pages": [
+   1,
+   2
+  ],
+  "kind": "text",
+  "parent_id": "mls-c01::p::db82d118",
+  "words": 115,
+  "content_hash": "5f7ae755e3eadebe",
+  "metadata": {
+   "doc_title": "AWS Certified Machine Learning - Specialty — Guía de examen (MLS-C01)",
+   "doc_id": "mls-c01",
+   "certification": "AWS Certified Machine Learning - Specialty",
+   "exam_code": "MLS-C01",
+   "provider": "AWS",
+   "guide_version": "2.1",
+   "language": "es"
+  }
+ },
+ {
+  "id": "mls-c01::004",
+  "doc_id": "mls-c01",
+  "text": "En el examen, hay dos tipos de preguntas:\n- Opciones múltiples: hay una respuesta correcta y tres incorrectas (distractoras)\n- Respuesta múltiple: hay dos o más respuestas correctas entre cinco o más opciones\nSeleccione una o más respuestas que completen el enunciado o respondan a la pregunta de la mejor manera. Las distractoras, o respuestas incorrectas, son opciones que podría elegir un candidato que no tenga un buen nivel de conocimientos o habilidades. Por lo general, las distractoras son respuestas verosímiles que coinciden con el área de contenido. Las preguntas sin respuesta se califican como incorrectas. No hay penalización por adivinar. El examen incluye 50 preguntas que afectarán el puntaje.",
+  "breadcrumb": "AWS Certified Machine Learning - Specialty — Guía de examen (MLS-C01) > Contenido del examen > Tipos de respuesta",
+  "section_path": [
+   "Contenido del examen",
+   "Tipos de respuesta"
+  ],
+  "pages": [
+   2
+  ],
+  "kind": "text",
+  "parent_id": "mls-c01::p::e05cc0df",
+  "words": 110,
+  "content_hash": "63c5a3aa0d19b8a7",
+  "metadata": {
+   "doc_title": "AWS Certified Machine Learning - Specialty — Guía de examen (MLS-C01)",
+   "doc_id": "mls-c01",
+   "certification": "AWS Certified Machine Learning - Specialty",
+   "exam_code": "MLS-C01",
+   "provider": "AWS",
+   "guide_version": "2.1",
+   "language": "es"
+  }
+ },
+ {
+  "id": "mls-c01::005",
+  "doc_id": "mls-c01",
+  "text": "El examen incluye 15 preguntas sin puntaje que no afectan su puntuación. AWS recopila información sobre el desempeño de los candidatos en estas preguntas sin puntaje a fin de evaluarlas para su uso como preguntas con puntaje en el futuro. Estas preguntas sin puntaje no están identificadas en el examen.",
+  "breadcrumb": "AWS Certified Machine Learning - Specialty — Guía de examen (MLS-C01) > Contenido del examen > Contenido sin puntaje",
+  "section_path": [
+   "Contenido del examen",
+   "Contenido sin puntaje"
+  ],
+  "pages": [
+   2
+  ],
+  "kind": "text",
+  "parent_id": "mls-c01::p::f4d6b83a",
+  "words": 50,
+  "content_hash": "7d7e0e6f3bd3033b",
+  "metadata": {
+   "doc_title": "AWS Certified Machine Learning - Specialty — Guía de examen (MLS-C01)",
+   "doc_id": "mls-c01",
+   "certification": "AWS Certified Machine Learning - Specialty",
+   "exam_code": "MLS-C01",
+   "provider": "AWS",
+   "guide_version": "2.1",
+   "language": "es"
+  }
+ },
+ {
+  "id": "mls-c01::006",
+  "doc_id": "mls-c01",
+  "text": "El examen AWS Certified Machine Learning - Specialty (MLS-C01) es un examen que se aprueba o se desaprueba. El puntaje se obtiene según un estándar mínimo que establecen los profesionales de AWS en función de las prácticas recomendadas y las pautas del sector de la certificación. El informe de los resultados del examen es un puntaje en la escala del 100 al 1000. La puntuación mínima para aprobar es 750. La puntuación muestra cómo le fue en el examen en general y si lo aprobó o no. Los modelos de puntajes en escala ayudan a equiparar puntuaciones de varios formatos de examen que pueden tener niveles de dificultad un poco diferentes. El informe del puntaje puede contener una tabla de clasificación de su desempeño en cada sección. Esta información proporciona comentarios generales sobre su desempeño en el examen. En el examen, se usa un modelo de puntaje compensatorio, lo que significa que no es necesario aprobar cada sección. Solo necesita aprobar el examen general. Cada sección del examen tiene una ponderación específica, por lo que algunas contienen más preguntas que otras. En la tabla, se presenta información general que resalta sus fortalezas y debilidades. Interprete los comentarios de cada sección con prudencia.",
+  "breadcrumb": "AWS Certified Machine Learning - Specialty — Guía de examen (MLS-C01) > Contenido del examen > Resultados del examen",
+  "section_path": [
+   "Contenido del examen",
+   "Resultados del examen"
+  ],
+  "pages": [
+   2
+  ],
+  "kind": "text",
+  "parent_id": "mls-c01::p::8db26f16",
+  "words": 202,
+  "content_hash": "b388dbe94c7395f4",
+  "metadata": {
+   "doc_title": "AWS Certified Machine Learning - Specialty — Guía de examen (MLS-C01)",
+   "doc_id": "mls-c01",
+   "certification": "AWS Certified Machine Learning - Specialty",
+   "exam_code": "MLS-C01",
+   "provider": "AWS",
+   "guide_version": "2.1",
+   "language": "es"
+  }
+ },
+ {
+  "id": "mls-c01::007",
+  "doc_id": "mls-c01",
+  "text": "En esta guía de examen, se incluyen ponderaciones, dominios de prueba y objetivos para el examen. No es una descripción completa del contenido del examen. Sin embargo, se encuentra disponible información adicional del contexto de cada uno de los objetivos a fin de ayudarlo a orientar la preparación para el examen. En la siguiente tabla, se enumeran los principales dominios de contenido y sus ponderaciones. La tabla precede a la descripción completa del contenido del examen, que incluye el contexto adicional.",
+  "breadcrumb": "AWS Certified Machine Learning - Specialty — Guía de examen (MLS-C01) > Contenido del examen > Descripción del contenido",
+  "section_path": [
+   "Contenido del examen",
+   "Descripción del contenido"
+  ],
+  "pages": [
+   3
+  ],
+  "kind": "text",
+  "parent_id": "mls-c01::p::be5acec1",
+  "words": 81,
+  "content_hash": "d86d36d743ca9900",
+  "metadata": {
+   "doc_title": "AWS Certified Machine Learning - Specialty — Guía de examen (MLS-C01)",
+   "doc_id": "mls-c01",
+   "certification": "AWS Certified Machine Learning - Specialty",
+   "exam_code": "MLS-C01",
+   "provider": "AWS",
+   "guide_version": "2.1",
+   "language": "es"
+  }
+ },
+ {
+  "id": "mls-c01::008",
+  "doc_id": "mls-c01",
+  "text": "| Dominio | % del examen |\n|---|---|\n| Dominio 1: ingeniería de datos | 20 % |\n| Dominio 2: análisis exploratorio de datos | 24 % |\n| Dominio 3: modelado | 36 % |\n| Dominio 4: implementación y operaciones de machine learning | 20 % |\n| TOTAL | 100 % |\n\nDominio: Dominio 1: ingeniería de datos; % del examen: 20 %.\nDominio: Dominio 2: análisis exploratorio de datos; % del examen: 24 %.\nDominio: Dominio 3: modelado; % del examen: 36 %.\nDominio: Dominio 4: implementación y operaciones de machine learning; % del examen: 20 %.\nDominio: TOTAL; % del examen: 100 %.",
+  "breadcrumb": "AWS Certified Machine Learning - Specialty — Guía de examen (MLS-C01) > Contenido del examen > Descripción del contenido",
+  "section_path": [
+   "Contenido del examen",
+   "Descripción del contenido"
+  ],
+  "pages": [
+   3
+  ],
+  "kind": "table",
+  "parent_id": "mls-c01::p::be5acec1",
+  "words": 109,
+  "content_hash": "3dd8130132752ada",
+  "metadata": {
+   "doc_title": "AWS Certified Machine Learning - Specialty — Guía de examen (MLS-C01)",
+   "doc_id": "mls-c01",
+   "certification": "AWS Certified Machine Learning - Specialty",
+   "exam_code": "MLS-C01",
+   "provider": "AWS",
+   "guide_version": "2.1",
+   "language": "es"
+  }
+ },
+ {
+  "id": "mls-c01::009",
+  "doc_id": "mls-c01",
+  "text": "- Identificar orígenes de datos (p. ej., el contenido y la ubicación, las fuentes principales, como los datos de los usuarios)\n- Determinar los medios de almacenamiento (p. ej., base de datos, lago de datos, S3, Elastic File System, EBS)",
+  "breadcrumb": "AWS Certified Machine Learning - Specialty — Guía de examen (MLS-C01) > Contenido del examen > Dominio 1: ingeniería de datos > 1.1 Crear repositorios de datos para machine learning",
+  "section_path": [
+   "Contenido del examen",
+   "Dominio 1: ingeniería de datos",
+   "1.1 Crear repositorios de datos para machine learning"
+  ],
+  "pages": [
+   3
+  ],
+  "kind": "text",
+  "parent_id": "mls-c01::p::2b5be292",
+  "words": 40,
+  "content_hash": "91a109cf90bee521",
+  "metadata": {
+   "doc_title": "AWS Certified Machine Learning - Specialty — Guía de examen (MLS-C01)",
+   "doc_id": "mls-c01",
+   "certification": "AWS Certified Machine Learning - Specialty",
+   "exam_code": "MLS-C01",
+   "provider": "AWS",
+   "guide_version": "2.1",
+   "language": "es"
+  }
+ },
+ {
+  "id": "mls-c01::010",
+  "doc_id": "mls-c01",
+  "text": "- Estilos y tipos de trabajos de datos (carga por lotes, streaming)\n- Canalizaciones de ingesta de datos (cargas de trabajo de ML basadas en lotes y cargas de trabajo de ML basadas en streaming)\n  - Kinesis\n  - Kinesis Analytics\n  - Kinesis Firehose\n  - EMR\n  - Glue\n- Programación de trabajos",
+  "breadcrumb": "AWS Certified Machine Learning - Specialty — Guía de examen (MLS-C01) > Contenido del examen > Dominio 1: ingeniería de datos > 1.2 Identificar e implementar una solución de ingesta de datos",
+  "section_path": [
+   "Contenido del examen",
+   "Dominio 1: ingeniería de datos",
+   "1.2 Identificar e implementar una solución de ingesta de datos"
+  ],
+  "pages": [
+   3
+  ],
+  "kind": "text",
+  "parent_id": "mls-c01::p::2b5be292",
+  "words": 51,
+  "content_hash": "06e0bfd20e59d4d6",
+  "metadata": {
+   "doc_title": "AWS Certified Machine Learning - Specialty — Guía de examen (MLS-C01)",
+   "doc_id": "mls-c01",
+   "certification": "AWS Certified Machine Learning - Specialty",
+   "exam_code": "MLS-C01",
+   "provider": "AWS",
+   "guide_version": "2.1",
+   "language": "es"
+  }
+ },
+ {
+  "id": "mls-c01::011",
+  "doc_id": "mls-c01",
+  "text": "- Transformación del tránsito de datos (ETL: Glue, EMR, AWS Batch)\n- Gestionar datos específicos de ML mediante MapReduce (Hadoop, Spark, Hive)",
+  "breadcrumb": "AWS Certified Machine Learning - Specialty — Guía de examen (MLS-C01) > Contenido del examen > Dominio 1: ingeniería de datos > 1.3 Identificar e implementar una solución de transformación de datos",
+  "section_path": [
+   "Contenido del examen",
+   "Dominio 1: ingeniería de datos",
+   "1.3 Identificar e implementar una solución de transformación de datos"
+  ],
+  "pages": [
+   3
+  ],
+  "kind": "text",
+  "parent_id": "mls-c01::p::2b5be292",
+  "words": 22,
+  "content_hash": "7d2ae92c6b2e3e2a",
+  "metadata": {
+   "doc_title": "AWS Certified Machine Learning - Specialty — Guía de examen (MLS-C01)",
+   "doc_id": "mls-c01",
+   "certification": "AWS Certified Machine Learning - Specialty",
+   "exam_code": "MLS-C01",
+   "provider": "AWS",
+   "guide_version": "2.1",
+   "language": "es"
+  }
+ },
+ {
+  "id": "mls-c01::012",
+  "doc_id": "mls-c01",
+  "text": "- Identificar y gestionar los datos faltantes, los datos dañados, las palabras vacías, etc.\n- Formatear, normalizar, aumentar y escalar datos\n- Datos etiquetados (reconocer cuándo tiene suficientes datos etiquetados e identificar las estrategias de mitigación [herramientas de etiquetado de datos (Mechanical Turk, trabajo manual)])",
+  "breadcrumb": "AWS Certified Machine Learning - Specialty — Guía de examen (MLS-C01) > Contenido del examen > Dominio 2: análisis exploratorio de datos > 2.1 Limpiar y preparar los datos para el modelado",
+  "section_path": [
+   "Contenido del examen",
+   "Dominio 2: análisis exploratorio de datos",
+   "2.1 Limpiar y preparar los datos para el modelado"
+  ],
+  "pages": [
+   3
+  ],
+  "kind": "text",
+  "parent_id": "mls-c01::p::33402e77",
+  "words": 45,
+  "content_hash": "7d2197dd8e0e9490",
+  "metadata": {
+   "doc_title": "AWS Certified Machine Learning - Specialty — Guía de examen (MLS-C01)",
+   "doc_id": "mls-c01",
+   "certification": "AWS Certified Machine Learning - Specialty",
+   "exam_code": "MLS-C01",
+   "provider": "AWS",
+   "guide_version": "2.1",
+   "language": "es"
+  }
+ },
+ {
+  "id": "mls-c01::013",
+  "doc_id": "mls-c01",
+  "text": "- Identificar y extraer funciones de conjuntos de datos, incluso de orígenes de datos como texto, voz, imágenes, conjuntos de datos públicos, etc.\n- Analizar o evaluar los conceptos de ingeniería de funciones (agrupación, tokenización, valores atípicos, funciones sintéticas, codificación one-hot, reducción de la dimensión de los datos)",
+  "breadcrumb": "AWS Certified Machine Learning - Specialty — Guía de examen (MLS-C01) > Contenido del examen > Dominio 2: análisis exploratorio de datos > 2.2 Realizar la ingeniería de funciones",
+  "section_path": [
+   "Contenido del examen",
+   "Dominio 2: análisis exploratorio de datos",
+   "2.2 Realizar la ingeniería de funciones"
+  ],
+  "pages": [
+   4
+  ],
+  "kind": "text",
+  "parent_id": "mls-c01::p::33402e77",
+  "words": 48,
+  "content_hash": "53f4f1b8f1634db4",
+  "metadata": {
+   "doc_title": "AWS Certified Machine Learning - Specialty — Guía de examen (MLS-C01)",
+   "doc_id": "mls-c01",
+   "certification": "AWS Certified Machine Learning - Specialty",
+   "exam_code": "MLS-C01",
+   "provider": "AWS",
+   "guide_version": "2.1",
+   "language": "es"
+  }
+ },
+ {
+  "id": "mls-c01::014",
+  "doc_id": "mls-c01",
+  "text": "- Representación gráfica (diagrama de dispersión, series temporales, histograma, diagrama de caja)\n- Interpretación de estadísticas descriptivas (correlación, estadísticas de resumen, valor p)\n- Agrupamiento (jerárquico, diagnóstico, diagrama de codos, tamaño del clúster)",
+  "breadcrumb": "AWS Certified Machine Learning - Specialty — Guía de examen (MLS-C01) > Contenido del examen > Dominio 2: análisis exploratorio de datos > 2.3 Analizar y visualizar datos para machine learning",
+  "section_path": [
+   "Contenido del examen",
+   "Dominio 2: análisis exploratorio de datos",
+   "2.3 Analizar y visualizar datos para machine learning"
+  ],
+  "pages": [
+   4
+  ],
+  "kind": "text",
+  "parent_id": "mls-c01::p::33402e77",
+  "words": 33,
+  "content_hash": "32c6364545c6a99c",
+  "metadata": {
+   "doc_title": "AWS Certified Machine Learning - Specialty — Guía de examen (MLS-C01)",
+   "doc_id": "mls-c01",
+   "certification": "AWS Certified Machine Learning - Specialty",
+   "exam_code": "MLS-C01",
+   "provider": "AWS",
+   "guide_version": "2.1",
+   "language": "es"
+  }
+ },
+ {
+  "id": "mls-c01::015",
+  "doc_id": "mls-c01",
+  "text": "- Determinar cuándo utilizar ML y cuándo no\n- Conocer la diferencia entre el aprendizaje supervisado y el no supervisado\n- Seleccionar entre clasificación, regresión, pronóstico, agrupamiento, recomendación, etc.",
+  "breadcrumb": "AWS Certified Machine Learning - Specialty — Guía de examen (MLS-C01) > Contenido del examen > Dominio 3: modelado > 3.1 Enmarcar los problemas empresariales como problemas de machine learning",
+  "section_path": [
+   "Contenido del examen",
+   "Dominio 3: modelado",
+   "3.1 Enmarcar los problemas empresariales como problemas de machine learning"
+  ],
+  "pages": [
+   4
+  ],
+  "kind": "text",
+  "parent_id": "mls-c01::p::56ec8a4c",
+  "words": 29,
+  "content_hash": "0b1280c29fc180c8",
+  "metadata": {
+   "doc_title": "AWS Certified Machine Learning - Specialty — Guía de examen (MLS-C01)",
+   "doc_id": "mls-c01",
+   "certification": "AWS Certified Machine Learning - Specialty",
+   "exam_code": "MLS-C01",
+   "provider": "AWS",
+   "guide_version": "2.1",
+   "language": "es"
+  }
+ },
+ {
+  "id": "mls-c01::016",
+  "doc_id": "mls-c01",
+  "text": "- Xgboost, regresión logística, K-means, regresión lineal, árboles de decisión, bosques aleatorios, Recurrent Neural Network (RNN, red neuronal recurrente), Convolutional Neural Network (CNN, red neuronal convolucional), conjuntos, aprendizaje por transferencia\n- Expresar la intuición detrás de los modelos",
+  "breadcrumb": "AWS Certified Machine Learning - Specialty — Guía de examen (MLS-C01) > Contenido del examen > Dominio 3: modelado > 3.2 Seleccionar los modelos adecuados para un problema de machine learning determinado",
+  "section_path": [
+   "Contenido del examen",
+   "Dominio 3: modelado",
+   "3.2 Seleccionar los modelos adecuados para un problema de machine learning determinado"
+  ],
+  "pages": [
+   4
+  ],
+  "kind": "text",
+  "parent_id": "mls-c01::p::56ec8a4c",
+  "words": 38,
+  "content_hash": "250fc731d2aa8323",
+  "metadata": {
+   "doc_title": "AWS Certified Machine Learning - Specialty — Guía de examen (MLS-C01)",
+   "doc_id": "mls-c01",
+   "certification": "AWS Certified Machine Learning - Specialty",
+   "exam_code": "MLS-C01",
+   "provider": "AWS",
+   "guide_version": "2.1",
+   "language": "es"
+  }
+ },
+ {
+  "id": "mls-c01::017",
+  "doc_id": "mls-c01",
+  "text": "- Entrenar la validación de pruebas dividida y la validación cruzada\n- Optimizador, descenso de gradiente, funciones de pérdida, mínimos locales, convergencia, lotes, probabilidad, etc.\n- Elección de cómputos (GPU frente a CPU, distribuida frente a no distribuida, plataforma [Spark frente a no Spark])\n- Actualizaciones y reentrenamiento de modelos\n  - Lotes frente a tiempo real/en línea",
+  "breadcrumb": "AWS Certified Machine Learning - Specialty — Guía de examen (MLS-C01) > Contenido del examen > Dominio 3: modelado > 3.3 Entrenar modelos de machine learning",
+  "section_path": [
+   "Contenido del examen",
+   "Dominio 3: modelado",
+   "3.3 Entrenar modelos de machine learning"
+  ],
+  "pages": [
+   4
+  ],
+  "kind": "text",
+  "parent_id": "mls-c01::p::56ec8a4c",
+  "words": 57,
+  "content_hash": "0f8400812693cc61",
+  "metadata": {
+   "doc_title": "AWS Certified Machine Learning - Specialty — Guía de examen (MLS-C01)",
+   "doc_id": "mls-c01",
+   "certification": "AWS Certified Machine Learning - Specialty",
+   "exam_code": "MLS-C01",
+   "provider": "AWS",
+   "guide_version": "2.1",
+   "language": "es"
+  }
+ },
+ {
+  "id": "mls-c01::018",
+  "doc_id": "mls-c01",
+  "text": "- Regularización\n  - Abandono\n  - L1/L2\n- Validación cruzada\n- Inicialización de modelos\n- Arquitectura de redes neuronales (capas/nodos), tasa de aprendizaje, funciones de activación\n- Modelos basados en árboles (número de árboles, número de niveles)\n- Modelos lineales (tasa de aprendizaje)",
+  "breadcrumb": "AWS Certified Machine Learning - Specialty — Guía de examen (MLS-C01) > Contenido del examen > Dominio 3: modelado > 3.4 Realizar la optimización de hiperparámetros",
+  "section_path": [
+   "Contenido del examen",
+   "Dominio 3: modelado",
+   "3.4 Realizar la optimización de hiperparámetros"
+  ],
+  "pages": [
+   4
+  ],
+  "kind": "text",
+  "parent_id": "mls-c01::p::56ec8a4c",
+  "words": 42,
+  "content_hash": "586abdeca558e1c6",
+  "metadata": {
+   "doc_title": "AWS Certified Machine Learning - Specialty — Guía de examen (MLS-C01)",
+   "doc_id": "mls-c01",
+   "certification": "AWS Certified Machine Learning - Specialty",
+   "exam_code": "MLS-C01",
+   "provider": "AWS",
+   "guide_version": "2.1",
+   "language": "es"
+  }
+ },
+ {
+  "id": "mls-c01::019",
+  "doc_id": "mls-c01",
+  "text": "- Evitar el sobreajuste o el ajuste insuficiente (detectar y gestionar el sesgo y la diferencia)\n- Métricas (Area under the ROC curve (AUC-ROC, área bajo la curva ROC), exactitud, precisión, exhaustividad, Root Mean Square Error [RMSE, raíz del error cuadrático medio], puntuación F1)\n- Matriz de confusión\n- Evaluación de modelos sin conexión y en línea, pruebas A/B\n- Comparar modelos mediante métricas (tiempo de entrenamiento de un modelo, calidad del modelo, costos de ingeniería)\n- Validación cruzada",
+  "breadcrumb": "AWS Certified Machine Learning - Specialty — Guía de examen (MLS-C01) > Contenido del examen > Dominio 3: modelado > 3.5 Evaluar los modelos de machine learning",
+  "section_path": [
+   "Contenido del examen",
+   "Dominio 3: modelado",
+   "3.5 Evaluar los modelos de machine learning"
+  ],
+  "pages": [
+   4,
+   5
+  ],
+  "kind": "text",
+  "parent_id": "mls-c01::p::56ec8a4c",
+  "words": 79,
+  "content_hash": "e615c1f9c43255c9",
+  "metadata": {
+   "doc_title": "AWS Certified Machine Learning - Specialty — Guía de examen (MLS-C01)",
+   "doc_id": "mls-c01",
+   "certification": "AWS Certified Machine Learning - Specialty",
+   "exam_code": "MLS-C01",
+   "provider": "AWS",
+   "guide_version": "2.1",
+   "language": "es"
+  }
+ },
+ {
+  "id": "mls-c01::020",
+  "doc_id": "mls-c01",
+  "text": "- Registro y supervisión del entorno de AWS\n  - CloudTrail y CloudWatch\n  - Supervisión de errores de compilación\n- Varias regiones, varias availability zones (AZ, zonas de disponibilidad)\n- AMI/imagen dorada\n- Contenedores de Docker\n- Grupos de Auto Scaling\n- Dimensionamiento correcto\n  - Instancias\n  - IOPS provisionadas\n  - Volúmenes\n- Balanceo de carga\n- Prácticas recomendadas de AWS",
+  "breadcrumb": "AWS Certified Machine Learning - Specialty — Guía de examen (MLS-C01) > Contenido del examen > Dominio 4: implementación y operaciones de machine learning > 4.1 Crear soluciones de machine learning para el rendimiento, la disponibilidad, la escalabilidad, la resiliencia y la tolerancia a errores",
+  "section_path": [
+   "Contenido del examen",
+   "Dominio 4: implementación y operaciones de machine learning",
+   "4.1 Crear soluciones de machine learning para el rendimiento, la disponibilidad, la escalabilidad, la resiliencia y la tolerancia a errores"
+  ],
+  "pages": [
+   5
+  ],
+  "kind": "text",
+  "parent_id": "mls-c01::p::a0ab19b5",
+  "words": 59,
+  "content_hash": "448588fb5becb2e4",
+  "metadata": {
+   "doc_title": "AWS Certified Machine Learning - Specialty — Guía de examen (MLS-C01)",
+   "doc_id": "mls-c01",
+   "certification": "AWS Certified Machine Learning - Specialty",
+   "exam_code": "MLS-C01",
+   "provider": "AWS",
+   "guide_version": "2.1",
+   "language": "es"
+  }
+ },
+ {
+  "id": "mls-c01::021",
+  "doc_id": "mls-c01",
+  "text": "- ML en AWS (servicios de aplicaciones)\n  - Polly\n  - Lex\n  - Transcribe\n- Límites de servicio de AWS\n- Crear su propio modelo frente a algoritmos integrados de SageMaker\n- Infraestructura: (spot, tipos de instancias), consideraciones de costos\n  - Usar instancias de spot para entrenar modelos de aprendizaje profundo con AWS Batch",
+  "breadcrumb": "AWS Certified Machine Learning - Specialty — Guía de examen (MLS-C01) > Contenido del examen > Dominio 4: implementación y operaciones de machine learning > 4.2 Recomendar e implementar los servicios y funciones de machine learning adecuados para un problema determinado",
+  "section_path": [
+   "Contenido del examen",
+   "Dominio 4: implementación y operaciones de machine learning",
+   "4.2 Recomendar e implementar los servicios y funciones de machine learning adecuados para un problema determinado"
+  ],
+  "pages": [
+   5
+  ],
+  "kind": "text",
+  "parent_id": "mls-c01::p::a0ab19b5",
+  "words": 53,
+  "content_hash": "743c9ce0e9552832",
+  "metadata": {
+   "doc_title": "AWS Certified Machine Learning - Specialty — Guía de examen (MLS-C01)",
+   "doc_id": "mls-c01",
+   "certification": "AWS Certified Machine Learning - Specialty",
+   "exam_code": "MLS-C01",
+   "provider": "AWS",
+   "guide_version": "2.1",
+   "language": "es"
+  }
+ },
+ {
+  "id": "mls-c01::022",
+  "doc_id": "mls-c01",
+  "text": "- IAM\n- Políticas de bucket de S3\n- Grupos de seguridad\n- VPC\n- Cifrado/anonimización",
+  "breadcrumb": "AWS Certified Machine Learning - Specialty — Guía de examen (MLS-C01) > Contenido del examen > Dominio 4: implementación y operaciones de machine learning > 4.3 Aplicar las prácticas de seguridad básicas de AWS a las soluciones de machine learning",
+  "section_path": [
+   "Contenido del examen",
+   "Dominio 4: implementación y operaciones de machine learning",
+   "4.3 Aplicar las prácticas de seguridad básicas de AWS a las soluciones de machine learning"
+  ],
+  "pages": [
+   5
+  ],
+  "kind": "text",
+  "parent_id": "mls-c01::p::a0ab19b5",
+  "words": 16,
+  "content_hash": "912d5cecc88f507a",
+  "metadata": {
+   "doc_title": "AWS Certified Machine Learning - Specialty — Guía de examen (MLS-C01)",
+   "doc_id": "mls-c01",
+   "certification": "AWS Certified Machine Learning - Specialty",
+   "exam_code": "MLS-C01",
+   "provider": "AWS",
+   "guide_version": "2.1",
+   "language": "es"
+  }
+ },
+ {
+  "id": "mls-c01::023",
+  "doc_id": "mls-c01",
+  "text": "- Exponer los puntos de enlace e interactuar con ellos\n- Control de versiones de modelos de ML\n- Pruebas A/B\n- Reentrenar canalizaciones\n- Depurar y solucionar problemas de ML\n  - Detectar y mitigar la caída en el rendimiento\n  - Supervisar el rendimiento del modelo",
+  "breadcrumb": "AWS Certified Machine Learning - Specialty — Guía de examen (MLS-C01) > Contenido del examen > Dominio 4: implementación y operaciones de machine learning > 4.4 Implementar y poner en práctica soluciones de machine learning",
+  "section_path": [
+   "Contenido del examen",
+   "Dominio 4: implementación y operaciones de machine learning",
+   "4.4 Implementar y poner en práctica soluciones de machine learning"
+  ],
+  "pages": [
+   5
+  ],
+  "kind": "text",
+  "parent_id": "mls-c01::p::a0ab19b5",
+  "words": 46,
+  "content_hash": "4467a2a186a9e6c6",
+  "metadata": {
+   "doc_title": "AWS Certified Machine Learning - Specialty — Guía de examen (MLS-C01)",
+   "doc_id": "mls-c01",
+   "certification": "AWS Certified Machine Learning - Specialty",
+   "exam_code": "MLS-C01",
+   "provider": "AWS",
+   "guide_version": "2.1",
+   "language": "es"
+  }
+ },
+ {
+  "id": "mls-c01::024",
+  "doc_id": "mls-c01",
+  "text": "A continuación, se muestra una lista parcial de las herramientas y tecnologías que podrían aparecer en el examen. Esta lista está sujeta a cambios y se proporciona para ayudarlo a comprender el alcance general de los servicios, las funciones o las tecnologías que se presentan en el examen. Las herramientas y las tecnologías generales de esta lista no aparecen en un orden particular. Los servicios de AWS se agrupan según sus funciones principales. Aunque es probable que el examen abarque algunas de estas tecnologías en mayor medida, el orden y su ubicación en esta lista no son indicios de su relevancia o importancia:\n- Ingesta/recopilación\n- Procesamiento/ETL\n- Análisis y visualización de datos\n- Entrenamiento de modelos\n- Implementación e inferencia de modelos\n- Conceptos operativos\n- Servicios de aplicación de ML de AWS\n- Lenguaje relevante para el ML (por ejemplo, Python, Java, Scala, R, SQL)\n- Computadoras portátiles y entornos de desarrollo integrados (IDE)",
+  "breadcrumb": "AWS Certified Machine Learning - Specialty — Guía de examen (MLS-C01) > Apéndice > ¿Qué herramientas, tecnologías y conceptos clave podrían incluirse en el examen?",
+  "section_path": [
+   "Apéndice",
+   "¿Qué herramientas, tecnologías y conceptos clave podrían incluirse en el examen?"
+  ],
+  "pages": [
+   6
+  ],
+  "kind": "text",
+  "parent_id": "mls-c01::p::781fdc3e",
+  "words": 156,
+  "content_hash": "909d02e864366151",
+  "metadata": {
+   "doc_title": "AWS Certified Machine Learning - Specialty — Guía de examen (MLS-C01)",
+   "doc_id": "mls-c01",
+   "certification": "AWS Certified Machine Learning - Specialty",
+   "exam_code": "MLS-C01",
+   "provider": "AWS",
+   "guide_version": "2.1",
+   "language": "es"
+  }
+ },
+ {
+  "id": "mls-c01::025",
+  "doc_id": "mls-c01",
+  "text": "Análisis:\n- Amazon Athena\n- Amazon EMR\n- Amazon Kinesis Data Analytics\n- Amazon Kinesis Data Firehose\n- Amazon Kinesis Data Streams\n- Amazon QuickSight\nCómputo:\n- AWS Batch\n- Amazon EC2\nContenedores:\n- Amazon Elastic Container Registry (Amazon ECR)\n- Amazon Elastic Container Service (Amazon ECS)\n- Amazon Elastic Kubernetes Service (Amazon EKS)\nBase de datos:\n- AWS Glue\n- Amazon Redshift\nInternet de las cosas (IoT):\n- AWS IoT Greengrass\nMachine learning:\n- Amazon Comprehend\n- AWS Deep Learning AMI (DLAMI)\n- AWS DeepLens\n- Amazon Forecast\n- Amazon Fraud Detector\n- Amazon Lex\n- Amazon Polly\n- Amazon Rekognition\n- Amazon SageMaker\n- Amazon Textract\n- Amazon Transcribe\n- Amazon Translate\nAdministración y gobernanza:\n- AWS CloudTrail\n- Amazon CloudWatch\nRedes y entrega de contenido:\n- Amazon VPC\nSeguridad, identidad y conformidad:\n- AWS Identity and Access Management (IAM)\nSin servidor:\n- AWS Fargate\n- AWS Lambda\nAlmacenamiento:\n- Amazon Elastic File System (Amazon EFS)\n- Amazon FSx\n- Amazon S3",
+  "breadcrumb": "AWS Certified Machine Learning - Specialty — Guía de examen (MLS-C01) > Apéndice > Servicios y funciones de AWS",
+  "section_path": [
+   "Apéndice",
+   "Servicios y funciones de AWS"
+  ],
+  "pages": [
+   6,
+   7
+  ],
+  "kind": "text",
+  "parent_id": "mls-c01::p::4c5e05ee",
+  "words": 164,
+  "content_hash": "433d4d64f4e4f739",
+  "metadata": {
+   "doc_title": "AWS Certified Machine Learning - Specialty — Guía de examen (MLS-C01)",
+   "doc_id": "mls-c01",
+   "certification": "AWS Certified Machine Learning - Specialty",
+   "exam_code": "MLS-C01",
+   "provider": "AWS",
+   "guide_version": "2.1",
+   "language": "es"
+  }
+ },
+ {
+  "id": "mls-c01::026",
+  "doc_id": "mls-c01",
+  "text": "A continuación, se muestra una lista parcial de los servicios y las funciones de AWS que no se incluyen en el examen. Estos servicios y funciones no representan todas las ofertas de AWS que no se incluyen en el contenido del examen. Los servicios o las funciones que no tienen ninguna relación con los objetivos de roles de trabajo del examen se excluyen de esta lista porque se supone que son irrelevantes. Entre los servicios y las funciones de AWS fuera de alcance se incluyen los siguientes:\n- AWS Data Pipeline\n- AWS DeepRacer\n- Amazon Machine Learning (Amazon ML)",
+  "breadcrumb": "AWS Certified Machine Learning - Specialty — Guía de examen (MLS-C01) > Apéndice > Servicios y funciones de AWS fuera de alcance",
+  "section_path": [
+   "Apéndice",
+   "Servicios y funciones de AWS fuera de alcance"
+  ],
+  "pages": [
+   7
+  ],
+  "kind": "text",
+  "parent_id": "mls-c01::p::39e78aca",
+  "words": 100,
+  "content_hash": "6c356a6bd44c08fc",
+  "metadata": {
+   "doc_title": "AWS Certified Machine Learning - Specialty — Guía de examen (MLS-C01)",
+   "doc_id": "mls-c01",
+   "certification": "AWS Certified Machine Learning - Specialty",
+   "exam_code": "MLS-C01",
+   "provider": "AWS",
+   "guide_version": "2.1",
+   "language": "es"
+  }
+ }
+]
